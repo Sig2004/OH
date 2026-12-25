@@ -1374,6 +1374,51 @@
       font-size: 13px;
     }
 
+    .drawer-tabs {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+      max-width: 340px;
+      margin: 2px auto 10px;
+    }
+
+    .drawer-tab {
+      flex: 1;
+      min-height: 44px;
+      padding: 0 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(214, 188, 134, 0.24);
+      background: rgba(9, 28, 32, 0.54);
+      color: rgba(214, 224, 214, 0.84);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      letter-spacing: 0.04em;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease;
+    }
+
+    .drawer-tab.is-active {
+      background: rgba(22, 56, 52, 0.88);
+      border-color: rgba(232, 206, 152, 0.62);
+      color: var(--ivory-title);
+    }
+
+    .drawer-panel {
+      width: 100%;
+      margin: 0 auto 12px;
+    }
+
+    .drawer-quote-sep {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(214, 188, 134, 0.16);
+    }
+
     .reading-head {
       display: flex;
       align-items: center;
@@ -1875,83 +1920,65 @@
         <button type="button" class="chain-btn" id="btnCopyChain" style="margin:0;flex:1;min-width:0;"></button>
       </div>
 
-      <article class="result-card result-card--reflection">
+      <!-- Compact 2-tab drawer bar (collapsed by default -> ultra-clean single-screen result!) -->
+      <div class="drawer-tabs" role="tablist" aria-label="更多操作">
+        <button type="button" class="drawer-tab" id="tabTextBtn" role="tab" aria-selected="false" aria-controls="panelText">文字版 · 雅句 ▾</button>
+        <button type="button" class="drawer-tab" id="tabEditBtn" role="tab" aria-selected="false" aria-controls="panelEdit">改写海报 · 深挖 ▾</button>
+      </div>
+
+      <article hidden class="result-card result-card--reflection drawer-panel" id="panelText">
         <div class="reading-head">
           <span>文字版 · 可长按复制</span>
           <span id="readingPairTag"></span>
         </div>
         <div class="summary-strip" id="summaryStrip"></div>
         <div id="readingBody"></div>
-      </article>
-
-      <!-- Optional collapsible: Write your own line onto the poster -->
-      <div class="accordion-card" id="customAccordion">
-        <button type="button" class="accordion-trigger" id="customToggle" aria-expanded="false">
-          <span>想换成自己的话？印到海报上（选填）</span>
-          <span class="chev">▾</span>
-        </button>
-        <div class="accordion-body">
-          <p style="font-family:var(--font-sans);font-size:12.5px;color:var(--ivory-muted);margin:10px 0 8px;">写一句自己的话或只留一个词，会直接替换海报主句。</p>
-          <div class="starter-chips" id="starterChips" aria-label="句式灵感"></div>
-          <div id="sentenceWrap">
-            <textarea
-              id="sentenceInput"
-              class="compose-textarea"
-              maxlength="60"
-              placeholder="例如：先把自己照顾顺，别的明天再说"
-            ></textarea>
-          </div>
-          <div id="singleWordWrap" hidden>
-            <input
-              id="singleWordInput"
-              class="compose-input"
-              type="text"
-              maxlength="12"
-              placeholder="写下此刻冒出来的那个词"
-            />
-          </div>
-          <div class="compose-meta-row">
-            <button type="button" class="compose-toggle" id="btnToggleMode">只想留一个词</button>
-            <span id="charCount">0 / 60</span>
-          </div>
-          <p class="compose-hint" id="composeHint" role="alert"></p>
-          <div class="custom-btn-row">
-            <button type="button" class="btn-secondary" id="btnRestoreEgg">恢复彩蛋签</button>
-            <button type="button" class="btn-primary" id="btnApplyCustom">印到海报上</button>
-          </div>
-        </div>
-      </div>
-
-      <!-- Optional collapsible: Cultural quote resonance (no fortune-telling framing) -->
-      <div class="accordion-card" id="quoteAccordion">
-        <button type="button" class="accordion-trigger" id="quoteToggle" aria-expanded="false">
-          <span>雅句共鸣 · 赏一句古文余韵</span>
-          <span class="chev">▾</span>
-        </button>
-        <div class="accordion-body">
+        <div class="drawer-quote-sep">
           <p class="resonance-quote" id="quoteText"></p>
           <cite class="resonance-source" id="quoteSource"></cite>
         </div>
-      </div>
+      </article>
 
-      <!-- Optional collapsible: Deep reflection layer (non-blocking) -->
-      <div class="accordion-card" id="deepAccordion">
-        <button type="button" class="accordion-trigger" id="deepToggle" aria-expanded="false">
-          <span>再往深处看一眼（选填）</span>
-          <span class="chev">▾</span>
-        </button>
-        <div class="accordion-body">
-          <div class="deep-field">
-            <label for="deepLine1">如果画里的人或物能开口，第一句会说什么？</label>
+      <div hidden class="result-card drawer-panel" id="panelEdit">
+        <p style="font-family:var(--font-sans);font-size:12.5px;color:var(--ivory-muted);margin:0 0 8px;">写一句自己的话或只留一个词，可直接替换海报主句（留空则保留彩蛋签）。</p>
+        <div class="starter-chips" id="starterChips" aria-label="句式灵感"></div>
+        <div id="sentenceWrap">
+          <textarea
+            id="sentenceInput"
+            class="compose-textarea"
+            maxlength="60"
+            placeholder="例如：先把自己照顾顺，别的明天再说"
+          ></textarea>
+        </div>
+        <div id="singleWordWrap" hidden>
+          <input
+            id="singleWordInput"
+            class="compose-input"
+            type="text"
+            maxlength="12"
+            placeholder="写下此刻冒出来的那个词"
+          />
+        </div>
+        <div class="compose-meta-row">
+          <button type="button" class="compose-toggle" id="btnToggleMode">只想留一个词</button>
+          <span id="charCount">0 / 60</span>
+        </div>
+        <p class="compose-hint" id="composeHint" role="alert"></p>
+
+        <div class="drawer-quote-sep">
+          <div class="deep-field" style="margin-top:0;">
+            <label for="deepLine1">画里的人或物若能开口，第一句会说什么？（选填）</label>
             <input id="deepLine1" class="compose-input" type="text" maxlength="40" placeholder="写下你想到的那一句……" />
           </div>
           <div class="deep-field">
-            <label for="deepLine2">如果画面动起来，下一秒会发生什么？</label>
+            <label for="deepLine2">如果画面动起来，下一秒会发生什么？（选填）</label>
             <input id="deepLine2" class="compose-input" type="text" maxlength="40" placeholder="你希望或以为会怎么动？" />
           </div>
-          <div class="deep-update-row">
-            <button type="button" class="btn-secondary" id="btnUpdateDeep">写入并更新海报</button>
-          </div>
+        </div>
+
+        <div class="custom-btn-row">
+          <button type="button" class="btn-secondary" id="btnRestoreEgg">恢复彩蛋签</button>
+          <button type="button" class="btn-primary" id="btnApplyCustom">印到海报上</button>
         </div>
       </div>
 
@@ -2503,12 +2530,7 @@
         $("singleWordInput").value = "";
         $("deepLine1").value = "";
         $("deepLine2").value = "";
-        $("customAccordion").classList.remove("is-open");
-        $("quoteAccordion").classList.remove("is-open");
-        $("deepAccordion").classList.remove("is-open");
-        $("customToggle").setAttribute("aria-expanded", "false");
-        $("quoteToggle").setAttribute("aria-expanded", "false");
-        $("deepToggle").setAttribute("aria-expanded", "false");
+        setActiveDrawer("");
       }
 
       function mix() {
@@ -3403,14 +3425,18 @@
         if (busy) return;
         const inp = composeMode === "sentence" ? $("sentenceInput") : $("singleWordInput");
         const cleaned = inp.value.trim();
-        if (!cleaned) {
-          $("composeHint").textContent = composeMode === "sentence" ? "先写一句话，也可以切换只留一个词" : "写一个或点一个词就行";
+        deepLine1 = $("deepLine1").value.trim();
+        deepLine2 = $("deepLine2").value.trim();
+        if (!cleaned && !deepLine1 && !deepLine2) {
+          $("composeHint").textContent = "先写一句主句或补充想法，也可以点「恢复彩蛋签」";
           $("composeHint").classList.add("is-shown");
           inp.focus();
           return;
         }
-        useCustomText = true;
-        userText = cleaned;
+        if (cleaned) {
+          useCustomText = true;
+          userText = cleaned;
+        }
         busy = true;
         this.disabled = true;
         try {
@@ -3426,6 +3452,13 @@
       $("btnRestoreEgg").onclick = async function () {
         if (busy) return;
         useCustomText = false;
+        userText = "";
+        deepLine1 = "";
+        deepLine2 = "";
+        $("sentenceInput").value = "";
+        $("singleWordInput").value = "";
+        $("deepLine1").value = "";
+        $("deepLine2").value = "";
         if (!currentEgg) currentEgg = pickEasterEgg(false);
         busy = true;
         this.disabled = true;
@@ -4010,26 +4043,6 @@
         });
       };
 
-      $("btnUpdateDeep").onclick = async function () {
-        if (busy) return;
-        deepLine1 = $("deepLine1").value.trim();
-        deepLine2 = $("deepLine2").value.trim();
-        if (!deepLine1 && !deepLine2) {
-          showToast("先填一句想法再更新海报");
-          return;
-        }
-        busy = true;
-        $("btnUpdateDeep").disabled = true;
-        try {
-          await generateAndShowResult(true);
-        } catch (err) {
-          showToast("更新失败，请重试");
-        } finally {
-          busy = false;
-          $("btnUpdateDeep").disabled = false;
-        }
-      };
-
       $("btnSave").onclick = function () {
         if (!poster || !poster.dataUrl) return;
         const filename = "玉瑶司心象卡-" + String(card).padStart(2, "0") + "号-" + words[wordIdx] + ".png";
@@ -4065,21 +4078,32 @@
         show(0);
       };
 
-      // Collapsible accordions on Result Page
-      $("customToggle").onclick = function () {
-        const box = $("customAccordion");
-        const open = box.classList.toggle("is-open");
-        this.setAttribute("aria-expanded", String(open));
+      function setActiveDrawer(which) {
+        const isText = which === "text";
+        const isEdit = which === "edit";
+        const pt = $("panelText");
+        const pe = $("panelEdit");
+        const bt = $("tabTextBtn");
+        const be = $("tabEditBtn");
+        if (pt) pt.hidden = !isText;
+        if (pe) pe.hidden = !isEdit;
+        if (bt) {
+          bt.classList.toggle("is-active", isText);
+          bt.setAttribute("aria-selected", String(isText));
+          bt.textContent = isText ? "文字版 · 雅句 ▴" : "文字版 · 雅句 ▾";
+        }
+        if (be) {
+          be.classList.toggle("is-active", isEdit);
+          be.setAttribute("aria-selected", String(isEdit));
+          be.textContent = isEdit ? "改写海报 · 深挖 ▴" : "改写海报 · 深挖 ▾";
+        }
+      }
+
+      $("tabTextBtn").onclick = function () {
+        setActiveDrawer($("panelText").hidden ? "text" : "");
       };
-      $("quoteToggle").onclick = function () {
-        const box = $("quoteAccordion");
-        const open = box.classList.toggle("is-open");
-        this.setAttribute("aria-expanded", String(open));
-      };
-      $("deepToggle").onclick = function () {
-        const box = $("deepAccordion");
-        const open = box.classList.toggle("is-open");
-        this.setAttribute("aria-expanded", String(open));
+      $("tabEditBtn").onclick = function () {
+        setActiveDrawer($("panelEdit").hidden ? "edit" : "");
       };
 
       /* ==================== 13. PHASE CONTROLLER ==================== */
