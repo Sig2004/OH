@@ -1357,17 +1357,17 @@
     }
 
     .poster-wrap.is-rare-entering::after {
-      animation: rareRimBloom 2600ms var(--ease-apple) forwards;
+      animation: rareRimBloom 3400ms var(--ease-apple) forwards;
     }
 
     @keyframes rareRimBloom {
       0% { opacity: 1; transform: scale(1.012); }
-      28% { opacity: 0.78; transform: scale(1); }
-      68% { opacity: 0.28; transform: scale(1); }
+      42% { opacity: 0.84; transform: scale(1); }
+      74% { opacity: 0.34; transform: scale(1); }
       100% { opacity: 0; transform: scale(1); }
     }
 
-    /* Rare ink-wash relief「大吉」emerge & disperse overlay (GPU-only transform/opacity) */
+    /* Rare vertical brush-calligraphy「大 / 吉」stroke-by-stroke write-on & ink disperse */
     .rare-ink-overlay {
       position: absolute;
       inset: 0;
@@ -1375,115 +1375,152 @@
       display: flex;
       align-items: center;
       justify-content: center;
+      padding-bottom: 44px;
       pointer-events: none;
       overflow: hidden;
     }
 
     .rare-ink-wash {
       position: absolute;
-      width: 240px;
-      height: 240px;
+      width: 248px;
+      height: 312px;
       border-radius: 50%;
       background: radial-gradient(
-        circle,
-        rgba(12, 26, 26, 0.66) 0%,
-        rgba(38, 54, 48, 0.36) 44%,
+        ellipse,
+        rgba(8, 22, 22, 0.72) 0%,
+        rgba(32, 48, 42, 0.42) 44%,
         rgba(232, 198, 124, 0.14) 68%,
         transparent 78%
       );
       opacity: 0;
-      transform: scale(0.72);
+      transform: scale(0.76);
     }
 
     .rare-ink-ring {
       position: absolute;
-      width: 170px;
-      height: 170px;
+      width: 196px;
+      height: 196px;
       border-radius: 50%;
-      border: 1.5px solid rgba(246, 218, 150, 0.56);
+      border: 1.4px solid rgba(246, 218, 150, 0.52);
       opacity: 0;
-      transform: scale(0.62);
+      transform: scale(0.60);
     }
 
     .rare-ink-ring--2 {
-      width: 210px;
-      height: 210px;
-      border-color: rgba(196, 156, 74, 0.38);
+      width: 244px;
+      height: 244px;
+      border-color: rgba(196, 156, 74, 0.36);
     }
 
-    .rare-ink-glyph {
+    .rare-ink-scroll {
       position: relative;
       z-index: 2;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 6px;
-      font-family: "STKaiti", "Kaiti SC", "FangSong", "Noto Serif CJK SC", "Source Han Serif SC", "Songti SC", serif;
-      font-size: clamp(74px, 21vw, 102px);
-      font-weight: 700;
-      line-height: 1.05;
-      letter-spacing: 0.12em;
-      text-indent: 0.12em;
-      color: rgba(248, 236, 206, 0.90);
-      text-shadow:
-        -1.5px -1.5px 1px rgba(255, 250, 232, 0.72),
-        2px 3px 2px rgba(6, 14, 16, 0.86),
-        0 0 18px rgba(242, 208, 128, 0.48),
-        0 0 38px rgba(10, 24, 24, 0.88);
+      width: 174px;
+      height: 310px;
       opacity: 0;
-      transform: translate3d(0, 12px, 0) scale(0.84);
+      transform: translate3d(0, 4px, 0) scale(0.98);
+    }
+
+    .rare-daji-svg {
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+    }
+
+    .daji-text {
+      font-family: "STKaiti", "Kaiti SC", "DFKai-SB", "BiauKai", "FangSong", "Noto Serif CJK SC", "Source Han Serif SC", "Songti SC", serif;
+      font-size: 134px;
+      font-weight: 700;
+      text-anchor: middle;
+    }
+
+    .daji-stroke {
+      fill: none;
+      stroke: #fff;
+      stroke-width: 34;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-dasharray: 100;
+      stroke-dashoffset: 100;
+    }
+
+    .rare-ink-overlay.is-playing .daji-s1 { animation: brushWrite 210ms cubic-bezier(0.32, 0.08, 0.24, 1) 40ms forwards; }
+    .rare-ink-overlay.is-playing .daji-s2 { animation: brushWrite 260ms cubic-bezier(0.28, 0.06, 0.22, 1) 200ms forwards; }
+    .rare-ink-overlay.is-playing .daji-s3 { animation: brushWrite 250ms cubic-bezier(0.30, 0.08, 0.20, 1) 400ms forwards; }
+    .rare-ink-overlay.is-playing .daji-s4 { animation: brushWrite 190ms cubic-bezier(0.32, 0.08, 0.24, 1) 660ms forwards; }
+    .rare-ink-overlay.is-playing .daji-s5 { animation: brushWrite 180ms cubic-bezier(0.32, 0.08, 0.24, 1) 820ms forwards; }
+    .rare-ink-overlay.is-playing .daji-s6 { animation: brushWrite 170ms cubic-bezier(0.32, 0.08, 0.24, 1) 960ms forwards; }
+    .rare-ink-overlay.is-playing .daji-s7 { animation: brushWrite 170ms cubic-bezier(0.32, 0.08, 0.24, 1) 1100ms forwards; }
+    .rare-ink-overlay.is-playing .daji-s8 { animation: brushWrite 260ms cubic-bezier(0.28, 0.08, 0.20, 1) 1240ms forwards; }
+    .rare-ink-overlay.is-playing .daji-s9 { animation: brushWrite 180ms cubic-bezier(0.32, 0.08, 0.24, 1) 1460ms forwards; }
+
+    @keyframes brushWrite {
+      to { stroke-dashoffset: 0; }
     }
 
     .rare-ink-seal {
-      display: inline-block;
-      margin-top: 6px;
-      padding: 2px 7px;
+      position: absolute;
+      right: -12px;
+      bottom: 22px;
+      padding: 4px 5px;
       border-radius: 3px;
-      border: 1px solid rgba(196, 72, 54, 0.78);
-      background: rgba(164, 48, 36, 0.36);
-      font-family: var(--font-serif);
-      font-size: 11px;
-      font-weight: 600;
-      letter-spacing: 0.22em;
-      text-indent: 0.22em;
-      color: rgba(252, 218, 188, 0.92);
-      text-shadow: none;
+      border: 1.5px solid rgba(206, 72, 52, 0.90);
+      background: rgba(154, 42, 30, 0.72);
+      font-family: "STKaiti", "Kaiti SC", var(--font-serif);
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1.25;
+      writing-mode: vertical-rl;
+      letter-spacing: 0.14em;
+      color: #fde4cc;
+      opacity: 0;
+      transform: scale(1.52) rotate(-6deg);
+    }
+
+    .rare-ink-overlay.is-playing .rare-ink-seal {
+      animation: sealStamp 340ms cubic-bezier(0.22, 0.85, 0.28, 1) 1640ms forwards;
+    }
+
+    @keyframes sealStamp {
+      0% { opacity: 0; transform: scale(1.58) rotate(-8deg); }
+      55% { opacity: 0.96; transform: scale(0.95) rotate(-2deg); }
+      100% { opacity: 0.92; transform: scale(1) rotate(-3deg); }
     }
 
     .rare-ink-overlay.is-playing .rare-ink-wash {
-      animation: inkWashFlow 2600ms var(--ease-apple) forwards;
+      animation: inkWashFlow 3400ms var(--ease-apple) forwards;
     }
 
     .rare-ink-overlay.is-playing .rare-ink-ring--1 {
-      animation: inkRingOut 2400ms var(--ease-apple) 120ms forwards;
+      animation: inkRingOut 2400ms var(--ease-apple) 1520ms forwards;
     }
 
     .rare-ink-overlay.is-playing .rare-ink-ring--2 {
-      animation: inkRingOut 2600ms var(--ease-apple) 260ms forwards;
+      animation: inkRingOut 2600ms var(--ease-apple) 1700ms forwards;
     }
 
-    .rare-ink-overlay.is-playing .rare-ink-glyph {
-      animation: inkGlyphRelief 2600ms var(--ease-apple) forwards;
+    .rare-ink-overlay.is-playing .rare-ink-scroll {
+      animation: inkScrollFloat 3400ms var(--ease-apple) forwards;
     }
 
     @keyframes inkWashFlow {
-      0% { opacity: 0; transform: scale(0.64); }
-      26% { opacity: 0.92; transform: scale(1.0); }
-      58% { opacity: 0.76; transform: scale(1.12); }
-      100% { opacity: 0; transform: scale(1.58); }
+      0% { opacity: 0; transform: scale(0.68); }
+      18% { opacity: 0.94; transform: scale(0.98); }
+      68% { opacity: 0.82; transform: scale(1.06); }
+      100% { opacity: 0; transform: scale(1.48); }
     }
 
     @keyframes inkRingOut {
       0% { opacity: 0; transform: scale(0.58); }
-      22% { opacity: 0.68; transform: scale(0.88); }
-      100% { opacity: 0; transform: scale(1.66); }
+      25% { opacity: 0.66; transform: scale(0.88); }
+      100% { opacity: 0; transform: scale(1.72); }
     }
 
-    @keyframes inkGlyphRelief {
-      0% { opacity: 0; transform: translate3d(0, 14px, 0) scale(0.84); }
-      26% { opacity: 0.95; transform: translate3d(0, 0, 0) scale(1.0); }
-      56% { opacity: 0.88; transform: translate3d(0, -2px, 0) scale(1.04); }
-      100% { opacity: 0; transform: translate3d(0, -14px, 0) scale(1.26); }
+    @keyframes inkScrollFloat {
+      0% { opacity: 0.98; transform: translate3d(0, 6px, 0) scale(0.98); }
+      12% { opacity: 1; transform: translate3d(0, 2px, 0) scale(1); }
+      68% { opacity: 0.94; transform: translate3d(0, -2px, 0) scale(1.015); }
+      100% { opacity: 0; transform: translate3d(0, -18px, 0) scale(1.18); }
     }
 
     .not-match-bubble {
@@ -2381,7 +2418,41 @@
           <span class="rare-ink-wash"></span>
           <span class="rare-ink-ring rare-ink-ring--1"></span>
           <span class="rare-ink-ring rare-ink-ring--2"></span>
-          <span class="rare-ink-glyph">大吉<span class="rare-ink-seal">拾光</span></span>
+          <div class="rare-ink-scroll" aria-label="大吉">
+            <svg class="rare-daji-svg" viewBox="0 0 180 326" aria-hidden="true">
+              <defs>
+                <mask id="dajiBrushMask" maskUnits="userSpaceOnUse" x="0" y="0" width="180" height="326">
+                  <rect x="0" y="0" width="180" height="326" fill="#000" />
+                  <!-- 大：横 → 撇 → 捺 -->
+                  <path class="daji-stroke daji-s1" pathLength="100" d="M 18 62 Q 90 54 162 50" />
+                  <path class="daji-stroke daji-s2" pathLength="100" d="M 92 8 Q 90 66 72 102 Q 50 132 16 154" />
+                  <path class="daji-stroke daji-s3" pathLength="100" d="M 80 56 Q 110 108 166 154" />
+                  <!-- 吉：士(横→竖→横) → 口(左竖→横折→底横) -->
+                  <path class="daji-stroke daji-s4" pathLength="100" d="M 16 206 Q 90 198 164 194" />
+                  <path class="daji-stroke daji-s5" pathLength="100" d="M 90 162 Q 90 202 90 238" />
+                  <path class="daji-stroke daji-s6" pathLength="100" d="M 36 234 Q 90 229 144 227" />
+                  <path class="daji-stroke daji-s7" pathLength="100" d="M 46 250 Q 50 284 54 318" />
+                  <path class="daji-stroke daji-s8" pathLength="100" d="M 44 254 Q 90 249 136 247 Q 133 282 128 318" />
+                  <path class="daji-stroke daji-s9" pathLength="100" d="M 50 306 Q 90 304 136 303" />
+                </mask>
+              </defs>
+              <g mask="url(#dajiBrushMask)">
+                <!-- Soft wet-ink bleed outline (宣纸洇墨) -->
+                <text class="daji-text" x="90" y="128" fill="none" stroke="rgba(6,18,18,0.40)" stroke-width="8" stroke-linejoin="round">大</text>
+                <text class="daji-text" x="90" y="290" fill="none" stroke="rgba(6,18,18,0.40)" stroke-width="8" stroke-linejoin="round">吉</text>
+                <!-- Embossed relief deep shadow -->
+                <text class="daji-text" x="92.5" y="131.5" fill="rgba(6,16,16,0.72)">大</text>
+                <text class="daji-text" x="92.5" y="293.5" fill="rgba(6,16,16,0.72)">吉</text>
+                <!-- Luminous pearl-gold brush-ink face -->
+                <text class="daji-text" x="90" y="128" fill="#faf0d4">大</text>
+                <text class="daji-text" x="90" y="290" fill="#faf0d4">吉</text>
+                <!-- Subtle glistening top-left chisel highlight -->
+                <text class="daji-text" x="88.5" y="126.5" fill="rgba(255,252,240,0.42)">大</text>
+                <text class="daji-text" x="88.5" y="288.5" fill="rgba(255,252,240,0.42)">吉</text>
+              </g>
+            </svg>
+            <span class="rare-ink-seal">拾光</span>
+          </div>
         </div>
       </div>
 
@@ -4411,7 +4482,7 @@
           ov.classList.remove("is-playing");
           ov.hidden = true;
           pw.classList.remove("is-rare-entering");
-        }, 2750);
+        }, 3520);
       }
 
       function stopRareRitual() {
