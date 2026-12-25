@@ -397,7 +397,7 @@
       top: 0;
       transform: translate3d(-50%, -50%, 0) translate3d(var(--x, 0px), var(--y, 0px), 0) rotate(var(--a, 0deg));
       transition: transform 360ms var(--ease-apple), opacity 260ms ease;
-      box-shadow: 0 10px 20px rgba(0, 0, 0, 0.58);
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.48);
       border-radius: calc(var(--w) * 0.062);
       background: #0d1c20;
       overflow: hidden;
@@ -677,8 +677,17 @@
       height: 100%;
       transform-style: preserve-3d;
       transform: translate3d(0, -22px, 0) rotateY(-18deg) scale(1.06);
-      transition: transform 720ms cubic-bezier(0.2, 0.85, 0.26, 1);
+      transition: transform 620ms cubic-bezier(0.22, 0.85, 0.28, 1);
       will-change: transform;
+    }
+
+    .flip-card.is-loading .flip-face--back {
+      animation: cardWaitPulse 0.9s ease-in-out infinite alternate;
+    }
+
+    @keyframes cardWaitPulse {
+      from { opacity: 0.88; }
+      to { opacity: 1; }
     }
 
     .flip-card.is-flipped {
@@ -700,7 +709,7 @@
       backface-visibility: hidden;
       -webkit-backface-visibility: hidden;
       border: 1.5px solid rgba(228, 196, 134, 0.78);
-      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.64);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.54);
     }
 
     .flip-face--back {
@@ -730,11 +739,16 @@
       height: 100%;
       object-fit: cover;
       opacity: 0;
-      transition: opacity 240ms ease;
+      transition: opacity 160ms ease;
     }
 
     .flip-face--front img.is-loaded {
       opacity: 1;
+    }
+
+    .flip-face--front img.is-ready-now {
+      opacity: 1;
+      transition: none;
     }
 
     .flip-fallback {
@@ -2894,34 +2908,86 @@
         openModal(zoomModal);
       }
 
-      function loadCard(numId) {
+      const cardImgCache = new Map();
+      const CARD_CACHE_MAX = 24;
+      let preloadTimer = null;
+      let flipSeq = 0;
+
+      function touchCache(idStr, entry) {
+        if (cardImgCache.has(idStr)) cardImgCache.delete(idStr);
+        cardImgCache.set(idStr, entry);
+        if (cardImgCache.size > CARD_CACHE_MAX) {
+          for (const key of cardImgCache.keys()) {
+            if (current && current.id === key) continue;
+            cardImgCache.delete(key);
+            break;
+          }
+        }
+      }
+
+      function preloadCard(numId, priority) {
         const idStr = String(numId).padStart(2, "0");
-        if (current && current.id === idStr && current.status === "ready") {
-          paintCard();
-          return current;
+        const existing = cardImgCache.get(idStr);
+        if (existing && existing.status !== "failed") {
+          touchCache(idStr, existing);
+          return existing;
         }
         const img = new Image();
         img.alt = "本轮心象图卡";
         img.decoding = "async";
-        const entry = (current = { id: idStr, img: img, status: "loading" });
-
-        function markReady() {
-          if (current !== entry) return;
-          entry.status = "ready";
-          img.classList.add("is-loaded");
-          paintCard();
+        if (priority) {
+          try { img.fetchPriority = priority; } catch (e) {}
         }
+        const entry = {
+          id: idStr,
+          src: cardUrl(numId),
+          img: img,
+          status: "loading",
+          promise: null
+        };
+        entry.promise = new Promise(function (resolve) {
+          let settled = false;
+          function done(ok) {
+            if (settled) return;
+            settled = true;
+            entry.status = ok ? "ready" : "failed";
+            if (ok) img.classList.add("is-loaded");
+            if (current === entry) paintCard();
+            resolve(entry);
+          }
+          img.onload = function () {
+            if (img.decode) img.decode().then(function () { done(true); }, function () { done(true); });
+            else done(true);
+          };
+          img.onerror = function () { done(false); };
+          img.src = entry.src;
+          if (img.complete && img.naturalWidth > 0) {
+            if (img.decode) img.decode().then(function () { done(true); }, function () { done(true); });
+            else done(true);
+          }
+        });
+        touchCache(idStr, entry);
+        return entry;
+      }
 
-        img.onload = function () {
-          if (img.decode) img.decode().then(markReady, markReady);
-          else markReady();
-        };
-        img.onerror = function () {
-          if (current !== entry) return;
-          entry.status = "failed";
-          paintCard();
-        };
-        img.src = cardUrl(numId);
+      function schedulePreloadAround(centerIdx) {
+        clearTimeout(preloadTimer);
+        preloadTimer = setTimeout(function () {
+          if (!deck.length) return;
+          const len = deck.length;
+          const offsets = [0, 1, -1, 2, -2];
+          for (let i = 0; i < offsets.length; i++) {
+            const idx = ((centerIdx + offsets[i]) % len + len) % len;
+            preloadCard(deck[idx], i === 0 ? "high" : "low");
+          }
+        }, 120);
+      }
+
+      function loadCard(numId, forceRetry) {
+        const idStr = String(numId).padStart(2, "0");
+        if (forceRetry) cardImgCache.delete(idStr);
+        const entry = preloadCard(numId, "high");
+        current = entry;
         paintCard();
         return entry;
       }
@@ -2931,7 +2997,7 @@
         const img = current.img;
         const status = current.status;
         const id = current.id;
-        const retry = function () { loadCard(Number(id)); };
+        const retry = function () { loadCard(Number(id), true); };
 
         if (phase === 2 || phase === 3) {
           recall.disabled = status === "loading";
@@ -2952,7 +3018,10 @@
         if (!frontFace) return;
         if (status === "ready") {
           img.classList.add("is-loaded");
-          if (!frontFace.contains(img)) setChildren(frontFace, [img]);
+          if (!frontFace.contains(img)) {
+            img.classList.add("is-ready-now");
+            setChildren(frontFace, [img]);
+          }
           $("sub").textContent = "轻触画面可放大细看，也可点击「换一张」";
         } else if (status === "failed") {
           $("sub").textContent = "图片加载受阻，可点击重试";
@@ -3058,6 +3127,7 @@
         }
 
         $("deckCounter").textContent = (index + 1) + " / " + Math.max(1, deck.length);
+        schedulePreloadAround(index);
 
         if (shiftDir) {
           clearHoverFocus();
@@ -3334,8 +3404,19 @@
         }
       };
 
-      /* ==================== 8. 3D FLIP & SWAP ==================== */
-      function mount3DFlip(cardNum, immediateFlipped) {
+      /* ==================== 8. DECODE-GATED 3D FLIP & SWAP ==================== */
+      function warmSwapCandidates() {
+        setTimeout(function () {
+          if (phase !== 1) return;
+          const pool = deck.filter(function (id) { return !seenCards.has(id); });
+          for (let i = 0; i < Math.min(3, pool.length); i++) {
+            preloadCard(pool[random(pool.length)], "low");
+          }
+        }, 420);
+      }
+
+      function mount3DFlip(cardNum, immediateFlipped, onFlipDone) {
+        const mySeq = ++flipSeq;
         solo.innerHTML =
           '<div class="reveal-wrap">' +
           '<div class="reveal-halo" id="revealHalo" aria-hidden="true"></div>' +
@@ -3351,20 +3432,55 @@
         const frontFace = flipCard.querySelector(".flip-face--front");
 
         flipScene.onclick = function () { enlargeFromCurrent(frontFace); };
-        loadCard(cardNum);
+        const entry = loadCard(cardNum);
 
-        if (immediateFlipped || reduced) {
-          flipCard.classList.add("is-flipped", "is-settled");
+        function startFlip() {
+          if (mySeq !== flipSeq || phase !== 1) return;
+          flipCard.classList.remove("is-loading");
+          paintCard();
+
+          if (immediateFlipped || reduced) {
+            flipCard.classList.add("is-flipped", "is-settled");
+            if (onFlipDone) onFlipDone();
+            warmSwapCandidates();
+            return;
+          }
+
+          halo.classList.add("is-burst");
+          sfxFlip();
+          requestAnimationFrame(function () {
+            requestAnimationFrame(function () {
+              if (mySeq !== flipSeq) return;
+              flipCard.classList.add("is-flipped");
+              setTimeout(function () { halo.classList.remove("is-burst"); }, 360);
+              setTimeout(function () {
+                if (mySeq !== flipSeq) return;
+                flipCard.classList.add("is-settled");
+                if (onFlipDone) onFlipDone();
+                warmSwapCandidates();
+              }, 640);
+            });
+          });
+        }
+
+        if (entry.status === "ready" || entry.status === "failed" || immediateFlipped) {
+          startFlip();
           return;
         }
 
-        halo.classList.add("is-burst");
-        requestAnimationFrame(function () {
-          requestAnimationFrame(function () {
-            flipCard.classList.add("is-flipped");
-            setTimeout(function () { halo.classList.remove("is-burst"); }, 400);
-            setTimeout(function () { flipCard.classList.add("is-settled"); }, 760);
-          });
+        // Hold face-down showing gold card-back until JPG is downloaded & decoded (max 1500ms)!
+        flipCard.classList.add("is-loading");
+        $("sub").textContent = "正在为你翻开图卡…";
+        let flipped = false;
+        function proceed() {
+          if (flipped) return;
+          flipped = true;
+          startFlip();
+        }
+        const gateTimer = setTimeout(proceed, 1500);
+        entry.promise.then(function () {
+          clearTimeout(gateTimer);
+          proceed();
         });
       }
 
@@ -3381,27 +3497,29 @@
           seenCards.add(card);
           pool = deck.filter(function (id) { return id !== card; });
         }
-        card = pool[random(pool.length)];
+        // Prefer an already-cached unviewed card for zero-wait swap!
+        const readyPool = pool.filter(function (id) {
+          const hit = cardImgCache.get(String(id).padStart(2, "0"));
+          return hit && hit.status === "ready";
+        });
+        const pickFrom = readyPool.length ? readyPool : pool;
+        card = pickFrom[random(pickFrom.length)];
         seenCards.add(card);
-        loadCard(card);
+        preloadCard(card, "high");
 
         const flipCard = $("flipCard");
-        if (flipCard && !reduced) {
-          flipCard.classList.remove("is-flipped", "is-settled");
-          setTimeout(function () {
-            mount3DFlip(card, false);
-            sfxFlip();
-            setTimeout(function () {
-              busy = false;
-              swapBtn.disabled = false;
-              go.disabled = false;
-            }, 520);
-          }, 210);
-        } else {
-          mount3DFlip(card, false);
+        function finishSwap() {
           busy = false;
           swapBtn.disabled = false;
           go.disabled = false;
+        }
+        if (flipCard && !reduced) {
+          flipCard.classList.remove("is-flipped", "is-settled");
+          setTimeout(function () {
+            mount3DFlip(card, false, finishSwap);
+          }, 210);
+        } else {
+          mount3DFlip(card, false, finishSwap);
         }
       };
 
@@ -3598,8 +3716,14 @@
       }
 
       function loadImageEl(src) {
+        for (const entry of cardImgCache.values()) {
+          if (entry.src === src && entry.status === "ready") {
+            return Promise.resolve(entry.img);
+          }
+        }
         return new Promise(function (resolve, reject) {
           const im = new Image();
+          im.decoding = "async";
           im.onload = function () { resolve(im); };
           im.onerror = reject;
           im.src = src;
@@ -3681,14 +3805,14 @@
         const quoteText = qData[0] || "";
         const quoteSrc = qData[1] || "";
 
-        const artW = 552;
-        const artH = 736;
+        const artW = 492;
+        const artH = 656;
         const artX = (W - artW) / 2;
-        const artY = 174;
+        const artY = 152;
 
         ctx.save();
         ctx.shadowColor = "rgba(104, 154, 120, 0.28)";
-        ctx.shadowBlur = 36;
+        ctx.shadowBlur = 32;
         drawRoundedRect(ctx, artX, artY, artW, artH, 20);
         ctx.fillStyle = "#0b1a1e";
         ctx.fill();
@@ -3705,32 +3829,55 @@
         drawRoundedRect(ctx, artX, artY, artW, artH, 20);
         ctx.stroke();
 
-        // Big word plaque pill below printed card number (zero overlap!)
-        const plaqueY = artY + artH + 46;
+        // Generous open sky (98px gap!) + subtle pairing × divider so the Word Card reads independently from the Painting!
+        const pairY = artY + artH + 49;
+        ctx.save();
+        ctx.strokeStyle = "rgba(226, 200, 146, 0.36)";
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(W / 2 - 126, pairY);
+        ctx.lineTo(W / 2 - 30, pairY);
+        ctx.moveTo(W / 2 + 30, pairY);
+        ctx.lineTo(W / 2 + 126, pairY);
+        ctx.stroke();
+        ctx.fillStyle = "rgba(240, 218, 168, 0.78)";
+        ctx.font = "400 28px " + sans;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText("×", W / 2, pairY + 1);
+        ctx.restore();
+
+        // Independent framed Word Card tile (visually detached from artwork!)
+        const plaqueY = artY + artH + 148;
         ctx.save();
         ctx.font = "600 48px " + sans;
         const wChars = Array.from(wordText);
-        const wSpace = wChars.length >= 4 ? 6 : 12;
+        const wSpace = wChars.length >= 4 ? 6 : 14;
         const rawW = wChars.reduce(function (s, ch) { return s + ctx.measureText(ch).width; }, 0) + wSpace * Math.max(0, wChars.length - 1);
-        const pillW = Math.max(256, rawW + 104);
-        const pillH = 92;
+        const pillW = Math.max(276, rawW + 116);
+        const pillH = 100;
         const pillX = (W - pillW) / 2;
         const pillY = plaqueY - pillH / 2;
 
         const pGrad = ctx.createLinearGradient(pillX, pillY, pillX, pillY + pillH);
-        pGrad.addColorStop(0, "#335842");
-        pGrad.addColorStop(1, "#182e24");
-        drawRoundedRect(ctx, pillX, pillY, pillW, pillH, 46);
+        pGrad.addColorStop(0, "#315742");
+        pGrad.addColorStop(1, "#162b22");
+        drawRoundedRect(ctx, pillX, pillY, pillW, pillH, 22);
         ctx.fillStyle = pGrad;
-        ctx.shadowColor = "rgba(0,0,0,0.52)";
+        ctx.shadowColor = "rgba(0,0,0,0.50)";
         ctx.shadowBlur = 20;
         ctx.shadowOffsetY = 6;
         ctx.fill();
         ctx.shadowColor = "transparent";
 
-        ctx.strokeStyle = "rgba(242, 216, 160, 0.86)";
+        ctx.strokeStyle = "rgba(242, 216, 160, 0.84)";
         ctx.lineWidth = 2.2;
-        drawRoundedRect(ctx, pillX, pillY, pillW, pillH, 46);
+        drawRoundedRect(ctx, pillX, pillY, pillW, pillH, 22);
+        ctx.stroke();
+
+        ctx.strokeStyle = "rgba(242, 216, 160, 0.28)";
+        ctx.lineWidth = 1.2;
+        drawRoundedRect(ctx, pillX + 7, pillY + 7, pillW - 14, pillH - 14, 16);
         ctx.stroke();
 
         ctx.fillStyle = "#fff5dc";
@@ -3739,7 +3886,7 @@
         ctx.restore();
 
         // 4. Center zone: Classic quote (zero gua names!) + Authentic actionable panel (HUGE legible sizes!)
-        const zoneTop = plaqueY + 62;
+        const zoneTop = plaqueY + 80;
         const footerDividerY = 1692;
         const zoneH = footerDividerY - zoneTop;
         const panelW = W - 168;
@@ -4243,7 +4390,6 @@
           setTimeout(function () {
             busy = false;
             show(1);
-            sfxFlip();
           }, 360);
           return;
         }
@@ -4327,10 +4473,31 @@
         cv.height = Math.round(H * dpr);
         const ctx = cv.getContext("2d");
 
-        // Load baked card-back bitmap once (zero DOM layout cost!)
+        // Pre-bake rounded gold-trimmed card-back once (kills per-frame ctx.clip() jank on mobile GPUs!)
         const backImg = new Image();
-        let backReady = false;
-        backImg.onload = function () { backReady = true; };
+        let introBackCanvas = null;
+        backImg.onload = function () {
+          try {
+            const bw = backImg.naturalWidth || 360;
+            const bh = backImg.naturalHeight || 600;
+            const oc = document.createElement("canvas");
+            oc.width = bw;
+            oc.height = bh;
+            const octx = oc.getContext("2d");
+            drawRoundedRect(octx, 0, 0, bw, bh, bw * 0.055);
+            octx.save();
+            octx.clip();
+            octx.drawImage(backImg, 0, 0, bw, bh);
+            octx.restore();
+            octx.strokeStyle = "rgba(232, 198, 132, 0.42)";
+            octx.lineWidth = Math.max(1.5, bw * 0.0055);
+            drawRoundedRect(octx, 1, 1, bw - 2, bh - 2, bw * 0.055);
+            octx.stroke();
+            introBackCanvas = oc;
+          } catch (e) {
+            introBackCanvas = backImg;
+          }
+        };
         backImg.src = backDataUri;
 
         // Build airy Fibonacci 3D celestial shell + subtle drifting gold motes
@@ -4392,17 +4559,10 @@
           ctx.translate(x, y);
           ctx.rotate(rot);
           ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
-          const r = w * 0.055;
-          drawRoundedRect(ctx, -w / 2, -h / 2, w, h, r);
-          if (backReady) {
-            ctx.save();
-            ctx.clip();
-            ctx.drawImage(backImg, -w / 2, -h / 2, w, h);
-            ctx.restore();
-            ctx.strokeStyle = "rgba(232, 198, 132, 0.38)";
-            ctx.lineWidth = 0.85;
-            ctx.stroke();
+          if (introBackCanvas) {
+            ctx.drawImage(introBackCanvas, -w / 2, -h / 2, w, h);
           } else {
+            drawRoundedRect(ctx, -w / 2, -h / 2, w, h, w * 0.055);
             ctx.fillStyle = "#10282c";
             ctx.fill();
             ctx.strokeStyle = "#dfc184";
@@ -4651,6 +4811,7 @@
         }
         const flipBackImg = solo.querySelector(".flip-face--back .card-back-img");
         if (flipBackImg) flipBackImg.src = src;
+        schedulePreloadAround(index);
         if (willIntro) startOpeningIntro(src);
       });
 
