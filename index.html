@@ -4,16 +4,19 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
   <meta name="theme-color" content="#07151b" />
-  <title>玉瑶司 · OH 心象卡</title>
+  <meta name="description" content="心象卡｜凭直觉抽一张图卡一个词卡，五问轻探索、造句生成分享海报，娱乐向自我探索互动小游戏。" />
+  <title>玉瑶司 · 心象卡</title>
   <style>
     :root {
       --bg-deep: #061116;
       --bg-mid: #0d242a;
       --jade-core: #4d6b4f;
       --jade-light: #64896a;
+      --jade-pale: #b9d0bc;
       --gold-bright: #f5deb0;
       --gold-warm: #e4c07a;
       --gold-line: rgba(218, 192, 138, 0.44);
+      --gold-soft: rgba(218, 192, 138, 0.22);
       --ivory-title: #fff0ce;
       --ivory-text: #ebe3cf;
       --ivory-muted: #b6c8bf;
@@ -48,6 +51,11 @@
     body::-webkit-scrollbar,
     main::-webkit-scrollbar {
       display: none;
+    }
+
+    input, textarea {
+      user-select: text;
+      -webkit-user-select: text;
     }
 
     main {
@@ -100,8 +108,8 @@
       left: 0;
       width: 100%;
       z-index: 20;
-      padding: 14px 4.5% 12px;
-      padding-top: max(14px, env(safe-area-inset-top));
+      padding: 12px 4.5% 10px;
+      padding-top: max(12px, env(safe-area-inset-top));
       justify-content: space-between;
     }
 
@@ -128,16 +136,16 @@
     .brand {
       display: flex;
       align-items: center;
-      gap: 9px;
-      font-size: 20px;
-      letter-spacing: 0.22em;
+      gap: 8px;
+      font-size: 19px;
+      letter-spacing: 0.2em;
       color: var(--ivory-title);
       text-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
     }
 
     .brand-logo {
-      width: 38px;
-      height: 38px;
+      width: 34px;
+      height: 34px;
       object-fit: contain;
       display: block;
     }
@@ -178,16 +186,15 @@
     }
 
     /* ==================== LIGHTWEIGHT JADE-GOLD CAPSULE BUTTONS ==================== */
-    /* Zero backdrop-filter on mobile/low-end GPUs for locked 60fps */
     .btn-primary {
       position: relative;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 9px;
-      height: 50px;
-      min-width: 196px;
-      padding: 0 28px;
+      gap: 8px;
+      height: 48px;
+      min-width: 172px;
+      padding: 0 26px;
       border-radius: 999px;
       border: 1px solid rgba(238, 214, 160, 0.76);
       background: linear-gradient(
@@ -198,10 +205,10 @@
       );
       color: #fbf3de;
       font-family: var(--font-serif);
-      font-size: 17px;
+      font-size: 16.5px;
       font-weight: 500;
-      letter-spacing: 0.18em;
-      text-indent: 0.18em;
+      letter-spacing: 0.16em;
+      text-indent: 0.16em;
       box-shadow:
         inset 0 1px 0 rgba(255, 246, 218, 0.34),
         inset 0 0 0 3px rgba(10, 26, 22, 0.24),
@@ -222,18 +229,18 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 8px;
-      height: 50px;
-      min-width: 120px;
-      padding: 0 20px;
+      gap: 7px;
+      height: 48px;
+      min-width: 112px;
+      padding: 0 18px;
       border-radius: 999px;
       border: 1px solid rgba(214, 188, 134, 0.48);
       background: rgba(9, 29, 34, 0.88);
       color: var(--ivory-text);
       font-family: var(--font-serif);
-      font-size: 15.5px;
-      letter-spacing: 0.14em;
-      text-indent: 0.14em;
+      font-size: 15px;
+      letter-spacing: 0.12em;
+      text-indent: 0.12em;
       box-shadow: 0 6px 16px rgba(0, 0, 0, 0.32);
     }
 
@@ -253,12 +260,12 @@
       align-items: center;
       justify-content: center;
       min-height: 44px;
-      min-width: 60px;
-      padding: 0 14px;
+      min-width: 58px;
+      padding: 0 12px;
       border-radius: 999px;
       font-family: var(--font-sans);
-      font-size: 14px;
-      letter-spacing: 0.1em;
+      font-size: 13.5px;
+      letter-spacing: 0.08em;
       color: var(--ivory-muted);
     }
 
@@ -267,10 +274,10 @@
       background: rgba(255, 240, 206, 0.06);
     }
 
-    /* ==================== DRAW STAGE ==================== */
+    /* ==================== STAGE 0-3: CARD DRAW STAGE ==================== */
     .intro {
       position: absolute;
-      top: max(74px, 10%);
+      top: max(70px, 9.6%);
       left: 0;
       width: 100%;
       padding: 0 20px;
@@ -278,42 +285,54 @@
 
     .moon {
       margin: auto;
-      width: 184px;
-      height: 34px;
+      width: 176px;
+      height: 30px;
       overflow: visible;
     }
 
-    h1 {
+    .intro h1 {
       font-weight: 500;
-      font-size: clamp(32px, 5.2vh, 56px);
-      letter-spacing: 0.2em;
-      text-indent: 0.2em;
-      line-height: 1.38;
-      margin: 1vh 0 0.7vh;
+      font-size: clamp(34px, 5.4vh, 56px);
+      letter-spacing: 0.24em;
+      text-indent: 0.24em;
+      line-height: 1.32;
+      margin: 0.8vh 0 0.6vh;
       color: var(--ivory-title);
       text-shadow: 0 2px 18px rgba(244, 204, 128, 0.28);
     }
 
     .sub {
-      color: #cad9d0;
+      color: #cddbd2;
       font-family: var(--font-sans);
-      letter-spacing: 0.12em;
-      font-size: clamp(13.5px, 1.7vh, 17px);
+      letter-spacing: 0.1em;
+      font-size: clamp(13.5px, 1.7vh, 16px);
       min-height: 22px;
+    }
+
+    .today-pill {
+      display: inline-block;
+      margin-top: 7px;
+      padding: 2px 11px;
+      border-radius: 999px;
+      border: 1px solid rgba(218, 192, 138, 0.26);
+      background: rgba(12, 36, 38, 0.56);
+      font-family: var(--font-sans);
+      font-size: 11.5px;
+      letter-spacing: 0.08em;
+      color: rgba(235, 222, 188, 0.78);
     }
 
     #stage {
       position: absolute;
       top: 31%;
       right: 0;
-      bottom: 23%;
+      bottom: 24%;
       left: 0;
       touch-action: pan-y;
       cursor: grab;
       perspective: 1100px;
     }
 
-    /* Roving jade-gold aura (single lightweight compositor layer) */
     .fan-aura-flow {
       position: absolute;
       left: 50%;
@@ -352,7 +371,6 @@
       z-index: 2;
     }
 
-    /* Pooled lightweight bitmap card (1 image node instead of 245 live SVG paths) */
     .card {
       position: absolute;
       width: var(--w);
@@ -368,7 +386,6 @@
       border: 1px solid rgba(212, 174, 104, 0.82);
     }
 
-    /* Promote GPU layers ONLY while animating/dragging, release when idle */
     #fan.is-anim .card,
     #fan.mixing .card,
     #fan.is-drawing .card {
@@ -438,7 +455,6 @@
       opacity: 1 !important;
     }
 
-    /* 0.36s tactile pull-out & pre-flip flight before 3D reveal */
     #fan.is-drawing .card.is-picked {
       z-index: 90 !important;
       opacity: 1 !important;
@@ -507,10 +523,9 @@
       background: linear-gradient(90deg, transparent, #fff7cd, transparent);
     }
 
-    /* Fine-tune left/right nav arrows + deck counter */
     nav {
       position: absolute;
-      top: 75.5%;
+      top: 75.2%;
       left: 0;
       width: 100%;
       gap: 14px;
@@ -543,7 +558,7 @@
 
     .actions {
       position: absolute;
-      top: 83.6%;
+      top: 83%;
       left: 0;
       width: 100%;
       gap: 12px;
@@ -557,10 +572,10 @@
       width: 100%;
       bottom: 14px;
       bottom: max(14px, env(safe-area-inset-bottom));
-      font-size: 12.5px;
-      letter-spacing: 0.2em;
+      font-size: 12px;
+      letter-spacing: 0.16em;
       color: #8ea59f;
-      gap: 10px;
+      gap: 8px;
       z-index: 10;
     }
 
@@ -574,12 +589,12 @@
     }
 
     .step em {
-      width: 34px;
+      width: 18px;
       height: 1px;
       background: rgba(231, 206, 139, 0.34);
     }
 
-    /* ==================== TRUE 3D DOUBLE-SIDED FLIP REVEAL ==================== */
+    /* ==================== TRUE 3D DOUBLE-SIDED FLIP (EXACT 3:4 ARTWORK RATIO!) ==================== */
     #solo {
       position: absolute;
       top: 0;
@@ -622,11 +637,12 @@
       transform: scale(1.1);
     }
 
+    /* Exact 3:4 ratio matches all 88 1086x1448 Oriental watercolor paintings with zero crop */
     .flip-scene {
       perspective: 1100px;
-      --fw: min(62vw, 246px, calc(38vh * 0.667));
+      --fw: min(64vw, 256px, calc(38vh * 0.75));
       width: var(--fw);
-      height: calc(var(--fw) * 1.5);
+      height: calc(var(--fw) * 1.3333);
       cursor: zoom-in;
       border: 0;
       background: none;
@@ -677,12 +693,12 @@
     .flip-face--front::after {
       content: "";
       position: absolute;
-      top: 7px;
-      right: 7px;
-      bottom: 7px;
-      left: 7px;
+      top: 6px;
+      right: 6px;
+      bottom: 6px;
+      left: 6px;
       border-radius: 8px;
-      border: 1px solid rgba(232, 206, 152, 0.24);
+      border: 1px solid rgba(232, 206, 152, 0.22);
       pointer-events: none;
     }
 
@@ -730,7 +746,7 @@
       color: var(--ivory-text);
     }
 
-    /* ==================== WORD ORBIT COMPASS (STATIC WHEN IDLE!) ==================== */
+    /* ==================== WORD ORBIT COMPASS ==================== */
     .orbit {
       --ow: min(36vh, 74vw, 300px);
       width: var(--ow);
@@ -759,7 +775,6 @@
       pointer-events: none;
     }
 
-    /* Static when idle! Only rotates during active .rolling draw to save mobile GPU/battery */
     .orbit svg {
       position: absolute;
       width: 100%;
@@ -795,29 +810,29 @@
       to { transform: rotate(360deg); }
     }
 
-    /* Mini drawn card recall pill during word draw */
+    /* Aligned exactly 48px high to match .btn-primary */
     #recall {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 9px;
-      height: 50px;
-      padding: 4px 16px 4px 8px;
+      gap: 8px;
+      height: 48px;
+      padding: 4px 14px 4px 7px;
       border-radius: 999px;
       border: 1px solid rgba(214, 188, 134, 0.48);
       background: rgba(9, 29, 34, 0.90);
       color: var(--ivory-text);
       font-family: var(--font-sans);
-      font-size: 13.5px;
-      letter-spacing: 0.06em;
+      font-size: 13px;
+      letter-spacing: 0.05em;
     }
 
     #recall img {
-      width: 28px;
-      height: 40px;
+      width: 27px;
+      height: 36px;
       object-fit: cover;
       border: 1px solid rgba(235, 201, 139, 0.72);
-      border-radius: 6px;
+      border-radius: 5px;
       display: block;
     }
 
@@ -825,15 +840,564 @@
       display: flex;
       flex-direction: column;
       text-align: left;
-      line-height: 1.25;
+      line-height: 1.2;
     }
 
     #recall small {
       color: var(--ivory-muted);
-      font-size: 11px;
+      font-size: 10.5px;
     }
 
-    /* ==================== UNIVERSAL MODALS (100% COMPATIBLE WITH iOS 12+ / ANDROID 8+) ==================== */
+    /* ==================== FLOW SCREENS (5 QUESTIONS / COMPOSE / RESULT) ==================== */
+    main.flow {
+      height: auto;
+      min-height: 100vh;
+      min-height: 100svh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding: 72px 0 34px;
+      padding-top: max(72px, calc(env(safe-area-inset-top) + 60px));
+      padding-bottom: max(34px, env(safe-area-inset-bottom));
+    }
+
+    .flow .intro, .flow #stage, .flow .actions, .flow .step, .flow nav {
+      display: none;
+    }
+
+    .flow-panel {
+      width: min(91%, 520px);
+      z-index: 5;
+      transition: opacity 200ms ease, transform 220ms var(--ease-apple);
+    }
+
+    .flow-panel.is-switching {
+      opacity: 0;
+      transform: translate3d(0, 8px, 0);
+    }
+
+    /* Compact drawn pair header shown during Golden 5 Questions & Compose */
+    .mini-pair {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      margin: 0 auto 18px;
+      padding: 10px 14px;
+      border-radius: 16px;
+      border: 1px solid rgba(214, 188, 134, 0.28);
+      background: rgba(8, 26, 30, 0.72);
+    }
+
+    .mini-art-btn {
+      position: relative;
+      width: 66px;
+      height: 88px;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid rgba(226, 196, 136, 0.68);
+      cursor: zoom-in;
+      flex-shrink: 0;
+      background: #0c171b;
+    }
+
+    .mini-art-btn img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .mini-meta {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 4px;
+      text-align: left;
+    }
+
+    .mini-meta__tag {
+      font-family: var(--font-sans);
+      font-size: 11.5px;
+      letter-spacing: 0.12em;
+      color: var(--ivory-muted);
+    }
+
+    .mini-meta__word {
+      font-family: var(--font-serif);
+      font-size: 24px;
+      font-weight: 500;
+      letter-spacing: 0.14em;
+      color: var(--ivory-title);
+      line-height: 1.25;
+    }
+
+    .mini-meta__hint {
+      font-family: var(--font-sans);
+      font-size: 11.5px;
+      color: rgba(182, 200, 191, 0.72);
+    }
+
+    /* Progress dots */
+    .q-dots {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .q-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: rgba(182, 200, 191, 0.28);
+      transition: transform 220ms var(--ease-apple), background-color 220ms ease;
+    }
+
+    .q-dot.is-current {
+      background: var(--gold-bright);
+      transform: scale(1.36);
+    }
+
+    .q-dot.is-done {
+      background: var(--jade-light);
+    }
+
+    .kicker, h2 {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      font-size: 13.5px;
+      font-weight: 500;
+      letter-spacing: 0.2em;
+      text-indent: 0.2em;
+      color: var(--gold-warm);
+      margin: 0;
+    }
+
+    .kicker::before, .kicker::after, h2::before, h2::after {
+      content: "";
+      height: 1px;
+      width: 36px;
+      background: linear-gradient(90deg, transparent, rgba(216, 184, 122, 0.68));
+    }
+
+    .kicker::after, h2::after {
+      transform: scaleX(-1);
+    }
+
+    #prompt {
+      font-size: clamp(19px, 4.5vw, 24px);
+      font-weight: 400;
+      letter-spacing: 0.05em;
+      line-height: 1.56;
+      text-wrap: balance;
+      margin: 12px auto 18px;
+      color: var(--ivory-title);
+      outline: none;
+    }
+
+    #choices {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      width: 100%;
+    }
+
+    #choices.is-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
+    }
+
+    #choices button {
+      border: 1px solid rgba(206, 182, 132, 0.34);
+      background: var(--surface-ink);
+      border-radius: 13px;
+      padding: 12px 14px;
+      min-height: 48px;
+      font-family: var(--font-sans);
+      font-size: 14.5px;
+      color: var(--ivory-text);
+      letter-spacing: 0.03em;
+      line-height: 1.45;
+      text-align: center;
+      transition: transform 150ms var(--ease-apple), border-color 160ms ease, background-color 160ms ease, opacity 160ms ease;
+    }
+
+    #choices.is-grid button:last-child:nth-child(odd) {
+      grid-column: 1 / -1;
+    }
+
+    #choices button:hover:not(:disabled) {
+      border-color: rgba(238, 212, 158, 0.68);
+      background: rgba(20, 52, 54, 0.92);
+    }
+
+    #choices button[aria-pressed="true"],
+    #choices button.is-selected {
+      color: #fff6de;
+      background: linear-gradient(180deg, rgba(78, 120, 92, 0.76), rgba(40, 74, 62, 0.92));
+      border-color: rgba(242, 216, 160, 0.90);
+      box-shadow: inset 0 0 0 2px rgba(14, 38, 36, 0.42);
+    }
+
+    #choices button.is-dimmed {
+      opacity: 0.38;
+    }
+
+    /* Calm friend-like echo response bar */
+    .echo-bar {
+      margin: 14px auto 0;
+      min-height: 44px;
+      padding: 10px 16px;
+      border-radius: 12px;
+      border: 1px solid rgba(154, 198, 158, 0.42);
+      background: rgba(20, 52, 46, 0.92);
+      color: #f3ecd9;
+      font-family: var(--font-sans);
+      font-size: 13.5px;
+      line-height: 1.5;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      opacity: 0;
+      transform: translate3d(0, 6px, 0);
+      pointer-events: none;
+      transition: opacity 180ms ease, transform 200ms var(--ease-apple);
+    }
+
+    .echo-bar.is-visible {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+      pointer-events: auto;
+    }
+
+    .q-bottom {
+      margin-top: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+    }
+
+    .q-bottom-note {
+      font-family: var(--font-sans);
+      font-size: 12px;
+      letter-spacing: 0.06em;
+      color: rgba(182, 200, 191, 0.72);
+    }
+
+    /* ==================== STAGE 5: COMPOSE (SENTENCE / SINGLE WORD + PROMPT CHIPS) ==================== */
+    .compose-box {
+      text-align: left;
+      background: var(--surface-card);
+      border: 1px solid rgba(214, 188, 134, 0.34);
+      border-radius: 16px;
+      padding: 18px 16px 16px;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.32);
+    }
+
+    .compose-label {
+      display: block;
+      font-family: var(--font-serif);
+      font-size: 18px;
+      color: var(--ivory-title);
+      letter-spacing: 0.06em;
+      margin-bottom: 10px;
+      text-align: center;
+    }
+
+    .starter-chips {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 7px;
+      margin-bottom: 12px;
+    }
+
+    .starter-chip {
+      min-height: 36px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(214, 188, 134, 0.32);
+      background: rgba(16, 44, 44, 0.72);
+      color: var(--jade-pale);
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      letter-spacing: 0.02em;
+    }
+
+    .starter-chip:hover {
+      border-color: rgba(242, 218, 166, 0.68);
+      color: var(--ivory-title);
+    }
+
+    .compose-input,
+    .compose-textarea {
+      width: 100%;
+      border: 1px solid rgba(214, 188, 134, 0.38);
+      border-radius: 12px;
+      background: rgba(5, 16, 20, 0.86);
+      color: #fbf3de;
+      font-family: var(--font-sans);
+      font-size: 15.5px;
+      line-height: 1.6;
+      padding: 12px 14px;
+      outline: none;
+      transition: border-color 160ms ease;
+    }
+
+    .compose-textarea {
+      min-height: 92px;
+      resize: none;
+    }
+
+    .compose-input:focus,
+    .compose-textarea:focus {
+      border-color: rgba(244, 216, 156, 0.86);
+    }
+
+    .compose-meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 8px;
+      font-family: var(--font-sans);
+      font-size: 12px;
+      color: var(--ivory-muted);
+    }
+
+    .compose-toggle {
+      min-height: 44px;
+      padding: 0 8px;
+      font-family: var(--font-sans);
+      font-size: 13px;
+      color: var(--gold-warm);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    .compose-hint {
+      min-height: 18px;
+      margin: 6px 0 0;
+      text-align: center;
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      color: #f3c6a0;
+      opacity: 0;
+      transition: opacity 160ms ease;
+    }
+
+    .compose-hint.is-shown {
+      opacity: 1;
+    }
+
+    .compose-cta-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    /* ==================== STAGE 6: RESULT PAGE & 1080x1920 POSTER ==================== */
+    #result {
+      user-select: text;
+      -webkit-user-select: text;
+      padding-bottom: 14px;
+      animation: fadeUp 300ms var(--ease-apple);
+    }
+
+    .poster-wrap {
+      width: 100%;
+      max-width: 326px;
+      margin: 0 auto 14px;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid rgba(226, 196, 136, 0.56);
+      background: #081519;
+      box-shadow: 0 16px 38px rgba(0, 0, 0, 0.62);
+    }
+
+    .poster-wrap img {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .result-actions {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin: 0 auto 16px;
+      width: 100%;
+      max-width: 340px;
+    }
+
+    .result-actions .btn-primary {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .result-actions .btn-secondary {
+      min-width: 112px;
+    }
+
+    .result-card {
+      background: var(--surface-card);
+      border: 1px solid rgba(214, 188, 134, 0.34);
+      border-radius: 16px;
+      padding: 16px 18px;
+      margin: 0 auto 12px;
+      text-align: left;
+      box-shadow: inset 0 1px 0 rgba(255, 244, 212, 0.06), 0 8px 20px rgba(0, 0, 0, 0.30);
+    }
+
+    .result-card--reflection {
+      border-color: rgba(154, 198, 158, 0.40);
+      background: linear-gradient(180deg, rgba(18, 48, 46, 0.90), rgba(9, 30, 34, 0.94));
+    }
+
+    .reading-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid rgba(214, 188, 134, 0.16);
+      font-size: 13px;
+      letter-spacing: 0.14em;
+      color: var(--gold-warm);
+    }
+
+    .reading-head span:last-child {
+      font-family: var(--font-sans);
+      font-size: 12px;
+      letter-spacing: 0.06em;
+      color: var(--ivory-muted);
+    }
+
+    .result-card p {
+      font-family: var(--font-sans);
+      line-height: 1.82;
+      color: #f0ead8;
+      letter-spacing: 0.025em;
+      font-size: 14.5px;
+      margin: 0;
+    }
+
+    .result-card p + p {
+      margin-top: 9px;
+      color: #dce6de;
+    }
+
+    .result-card p.is-closing {
+      font-family: var(--font-serif);
+      font-size: 15px;
+      color: #fff2d4;
+    }
+
+    /* Optional collapsible cards (Quote Resonance & Deep Optional Layer) */
+    .accordion-card {
+      background: rgba(9, 28, 32, 0.84);
+      border: 1px solid rgba(214, 188, 134, 0.28);
+      border-radius: 14px;
+      margin: 0 auto 12px;
+      overflow: hidden;
+      text-align: left;
+    }
+
+    .accordion-trigger {
+      width: 100%;
+      min-height: 48px;
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-sans);
+      font-size: 13.5px;
+      letter-spacing: 0.06em;
+      color: var(--gold-bright);
+    }
+
+    .accordion-trigger .chev {
+      font-size: 12px;
+      color: var(--ivory-muted);
+      transition: transform 200ms var(--ease-apple);
+    }
+
+    .accordion-card.is-open .accordion-trigger .chev {
+      transform: rotate(180deg);
+    }
+
+    .accordion-body {
+      display: none;
+      padding: 0 16px 16px;
+      border-top: 1px solid rgba(214, 188, 134, 0.14);
+    }
+
+    .accordion-card.is-open .accordion-body {
+      display: block;
+    }
+
+    .resonance-quote {
+      margin: 12px 0 4px;
+      font-family: var(--font-serif);
+      font-size: 17px;
+      line-height: 1.6;
+      color: var(--ivory-title);
+      text-align: center;
+    }
+
+    .resonance-source {
+      display: block;
+      text-align: center;
+      font-style: normal;
+      font-family: var(--font-sans);
+      font-size: 12px;
+      color: var(--ivory-muted);
+    }
+
+    .deep-field {
+      margin-top: 12px;
+    }
+
+    .deep-field label {
+      display: block;
+      font-family: var(--font-sans);
+      font-size: 13px;
+      color: var(--ivory-text);
+      margin-bottom: 6px;
+    }
+
+    .deep-update-row {
+      margin-top: 12px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .compliance-note {
+      margin: 14px 0 4px;
+      font-family: var(--font-sans);
+      font-size: 12px;
+      letter-spacing: 0.06em;
+      color: rgba(182, 200, 191, 0.56);
+    }
+
+    .chain-tip {
+      margin: 0 0 6px;
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      color: rgba(235, 222, 188, 0.78);
+    }
+
+    /* ==================== UNIVERSAL MODALS & TOAST ==================== */
     .modal-overlay {
       position: fixed;
       top: 0;
@@ -883,14 +1447,14 @@
     .modal-box p {
       text-align: left;
       font-family: var(--font-sans);
-      line-height: 1.85;
+      line-height: 1.82;
       color: #d9e4dd;
-      font-size: 14.5px;
-      margin: 10px 0;
+      font-size: 14px;
+      margin: 9px 0;
     }
 
     .modal-box .btn-primary {
-      margin: 18px auto 0;
+      margin: 16px auto 0;
       min-width: 156px;
       height: 46px;
       font-size: 15.5px;
@@ -923,303 +1487,31 @@
       color: var(--ivory-muted);
     }
 
-    /* ==================== FLOW SCREENS (QUESTIONS & RESULT) ==================== */
-    main.flow {
-      height: auto;
-      min-height: 100vh;
-      min-height: 100svh;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 76px 0 30px;
-      padding-top: max(76px, calc(env(safe-area-inset-top) + 64px));
-      padding-bottom: max(30px, env(safe-area-inset-bottom));
-    }
-
-    .flow .intro, .flow #stage, .flow .actions, .flow .step, .flow nav {
-      display: none;
-    }
-
-    #questions, #result {
-      width: min(91%, 560px);
-      z-index: 5;
-      transition: opacity 200ms ease, transform 220ms var(--ease-apple);
-    }
-
-    #questions.is-switching {
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 28px;
+      transform: translate3d(-50%, 14px, 0);
+      padding: 10px 18px;
+      border-radius: 999px;
+      border: 1px solid rgba(232, 206, 152, 0.56);
+      background: rgba(12, 36, 36, 0.96);
+      color: #fbf3de;
+      font-family: var(--font-sans);
+      font-size: 13.5px;
+      letter-spacing: 0.04em;
+      z-index: 300;
       opacity: 0;
-      transform: translate3d(0, 8px, 0);
-    }
-
-    .q-dots {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      margin-bottom: 12px;
-    }
-
-    .q-dot {
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: rgba(182, 200, 191, 0.28);
-      transition: transform 220ms var(--ease-apple), background-color 220ms ease;
-    }
-
-    .q-dot.is-current {
-      background: var(--gold-bright);
-      transform: scale(1.36);
-    }
-
-    .q-dot.is-done {
-      background: var(--jade-light);
-    }
-
-    .kicker, h2 {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 14px;
-      font-size: 14.5px;
-      font-weight: 500;
-      letter-spacing: 0.22em;
-      text-indent: 0.22em;
-      color: var(--gold-warm);
-      margin: 0;
-    }
-
-    .kicker::before, .kicker::after, h2::before, h2::after {
-      content: "";
-      height: 1px;
-      width: 42px;
-      background: linear-gradient(90deg, transparent, rgba(216, 184, 122, 0.72));
-    }
-
-    .kicker::after, h2::after {
-      transform: scaleX(-1);
-    }
-
-    #prompt {
-      font-size: clamp(20px, 4.4vw, 27px);
-      font-weight: 400;
-      letter-spacing: 0.06em;
-      line-height: 1.62;
-      text-wrap: balance;
-      margin: 16px auto 22px;
-      color: var(--ivory-title);
-      outline: none;
-    }
-
-    #choices {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-
-    #choices button {
-      border: 1px solid rgba(206, 182, 132, 0.34);
-      background: var(--surface-ink);
-      border-radius: 13px;
-      padding: 12px 10px;
-      min-height: 50px;
-      font-family: var(--font-sans);
-      font-size: 14.5px;
-      color: var(--ivory-text);
-      letter-spacing: 0.03em;
-      text-wrap: balance;
-      line-height: 1.5;
-      transition: transform 150ms var(--ease-apple), border-color 160ms ease, background-color 160ms ease;
-    }
-
-    #choices button:last-child:nth-child(odd) {
-      grid-column: 1 / -1;
-    }
-
-    #choices button:hover {
-      border-color: rgba(238, 212, 158, 0.68);
-      background: rgba(20, 52, 54, 0.90);
-    }
-
-    #choices button[aria-pressed="true"] {
-      color: #fff6de;
-      background: linear-gradient(180deg, rgba(78, 120, 92, 0.72), rgba(40, 74, 62, 0.88));
-      border-color: rgba(242, 216, 160, 0.88);
-      box-shadow: inset 0 0 0 2px rgba(14, 38, 36, 0.45);
-    }
-
-    .row {
-      margin: 22px auto 0;
-      gap: 10px;
-      flex-wrap: nowrap;
-    }
-
-    #questions .q-hint {
-      margin: 14px 0 0;
-      font-family: var(--font-sans);
-      font-size: 12.5px;
-      letter-spacing: 0.08em;
-      color: rgba(182, 200, 191, 0.76);
-    }
-
-    /* ==================== RESULT VIEW ==================== */
-    #result {
-      user-select: text;
-      -webkit-user-select: text;
-      padding-bottom: 10px;
-      animation: fadeUp 300ms var(--ease-apple);
-    }
-
-    #pair {
-      display: flex;
-      justify-content: center;
-      gap: clamp(14px, 3.6vw, 26px);
-      margin: 0 auto 24px;
-    }
-
-    #pair > * {
-      --pw: min(41vw, 24vh, 196px);
-      width: var(--pw);
-      height: calc(var(--pw) * 1.5);
-      border: 1.5px solid rgba(226, 196, 136, 0.72);
-      border-radius: 13px;
-      overflow: hidden;
-      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.52);
-    }
-
-    #photo {
-      position: relative;
-      cursor: zoom-in;
-      background: #0c171b;
-    }
-
-    #photo::after {
-      content: "";
-      position: absolute;
-      top: 6px;
-      right: 6px;
-      bottom: 6px;
-      left: 6px;
-      border-radius: 8px;
-      border: 1px solid rgba(232, 206, 152, 0.22);
       pointer-events: none;
+      transition: opacity 200ms ease, transform 220ms var(--ease-apple);
+      white-space: nowrap;
     }
 
-    #photo img {
-      display: block;
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
+    .toast.is-shown {
+      opacity: 1;
+      transform: translate3d(-50%, 0, 0);
     }
 
-    #word {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background: radial-gradient(ellipse at 50% 45%, #234c49 0%, #0b2427 78%);
-      box-shadow:
-        inset 0 0 0 5px #0b2327,
-        inset 0 0 0 6px rgba(212, 184, 124, 0.62),
-        0 12px 28px rgba(0, 0, 0, 0.52);
-      position: relative;
-    }
-
-    #word svg {
-      width: 84%;
-      position: absolute;
-      opacity: 0.64;
-      color: #e4c280;
-    }
-
-    #word strong {
-      position: relative;
-      writing-mode: vertical-rl;
-      -webkit-writing-mode: vertical-rl;
-      font-size: min(9vw, 5vh, 42px);
-      font-weight: 500;
-      letter-spacing: 0.14em;
-      text-indent: 0.14em;
-      color: #ffe9b8;
-    }
-
-    #word.long strong {
-      font-size: min(5.4vw, 3.1vh, 25px);
-    }
-
-    .quote-block {
-      margin: 0 auto 20px;
-      padding: 6px 8px;
-    }
-
-    blockquote {
-      font-size: clamp(20px, 3vh, 28px);
-      line-height: 1.62;
-      letter-spacing: 0.06em;
-      color: var(--ivory-title);
-      text-wrap: balance;
-      margin: 12px auto 6px;
-    }
-
-    cite {
-      display: block;
-      font-style: normal;
-      font-size: 13.5px;
-      letter-spacing: 0.08em;
-      color: var(--ivory-muted);
-    }
-
-    .result-card {
-      background: var(--surface-card);
-      border: 1px solid rgba(214, 188, 134, 0.36);
-      border-radius: 16px;
-      padding: 18px 20px 20px;
-      margin: 0 auto 14px;
-      text-align: left;
-      box-shadow: inset 0 1px 0 rgba(255, 244, 212, 0.08), 0 10px 24px rgba(0, 0, 0, 0.34);
-    }
-
-    .result-card--reflection {
-      border-color: rgba(154, 198, 158, 0.42);
-      background: linear-gradient(180deg, rgba(18, 48, 46, 0.90), rgba(9, 30, 34, 0.94));
-    }
-
-    .result-card h2 {
-      margin-bottom: 12px;
-      font-size: 13.5px;
-    }
-
-    .result-card p {
-      font-family: var(--font-sans);
-      line-height: 1.88;
-      color: #f0ead8;
-      letter-spacing: 0.03em;
-      font-size: clamp(14.5px, 1.9vh, 16px);
-      margin: 0;
-    }
-
-    .result-card p + p {
-      margin-top: 10px;
-      color: #dce6de;
-    }
-
-    .result-footer {
-      margin-top: 20px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 14px;
-    }
-
-    .compliance-note {
-      margin: 0;
-      font-family: var(--font-sans);
-      font-size: 12px;
-      letter-spacing: 0.08em;
-      color: rgba(182, 200, 191, 0.56);
-    }
-
-    /* Low-tier phone mode: strip heavy blur shadows while keeping crisp gold aesthetic */
     body.low-tier .card,
     body.low-tier .card.active,
     body.low-tier .flip-face,
@@ -1240,93 +1532,58 @@
       main {
         --w: min(41vw, 21.8vh, 182px);
       }
-      header {
-        padding: 12px 4.5% 10px;
-        padding-top: max(12px, env(safe-area-inset-top));
-      }
-      .brand {
-        font-size: 17.5px;
-        gap: 6px;
-      }
-      .brand-logo {
-        width: 34px;
-        height: 34px;
-      }
       .intro {
-        top: 11.6%;
+        top: 10.6%;
       }
       .moon {
-        width: 150px;
-        height: 28px;
+        width: 148px;
+        height: 26px;
       }
-      h1 {
-        font-size: min(9.4vw, 5.2vh);
-        margin: 1vh 0 0.6vh;
+      .intro h1 {
+        font-size: min(9.8vw, 5.2vh);
       }
       .sub {
         font-size: min(13.5px, 3.6vw);
-        letter-spacing: 0.08em;
+        letter-spacing: 0.06em;
       }
       nav {
-        top: 75%;
+        top: 74.6%;
       }
       .actions {
-        top: 83%;
+        top: 82.6%;
         gap: 10px;
       }
       .btn-primary {
-        min-width: 168px;
-        height: 48px;
-        font-size: 16px;
-        padding: 0 22px;
+        min-width: 162px;
+        font-size: 15.5px;
+        padding: 0 20px;
       }
       .btn-secondary {
         min-width: 104px;
-        height: 48px;
         font-size: 14.5px;
-        padding: 0 16px;
+        padding: 0 15px;
       }
       .step {
         bottom: 12px;
         bottom: max(12px, env(safe-area-inset-bottom));
-        font-size: 12px;
-        letter-spacing: 0.14em;
-        gap: 8px;
-      }
-      .step em {
-        width: 22px;
-      }
-    }
-
-    @media (max-width: 520px) {
-      #choices {
-        gap: 8px;
-      }
-      #choices button {
-        font-size: 13.5px;
-        padding: 10px 8px;
-        min-height: 48px;
-      }
-      .row {
+        font-size: 11.5px;
+        letter-spacing: 0.1em;
         gap: 6px;
       }
-      .row .btn-primary {
-        min-width: 150px;
+      .step em {
+        width: 14px;
       }
     }
 
-    @media (max-height: 720px) {
-      main.flow {
-        padding-top: 68px;
-      }
-      #prompt {
-        margin: 12px auto 16px;
-      }
-      .row {
-        margin-top: 16px;
+    @media (max-height: 700px) {
+      .intro {
+        top: 64px;
       }
       .actions {
-        top: 83.6%;
+        top: 83.2%;
+      }
+      main.flow {
+        padding-top: 64px;
       }
     }
 
@@ -1339,7 +1596,7 @@
   </style>
 </head>
 <body>
-  <main class="flow">
+  <main>
     <canvas id="land" aria-hidden="true"></canvas>
     <div class="bg-mist" aria-hidden="true"></div>
 
@@ -1363,54 +1620,7 @@
       </div>
     </header>
 
-    <!-- ==================== STAGE 1: 开场三问 ==================== -->
-    <section hidden id="questions" aria-label="开场三问">
-      <div class="q-dots" id="qDots" aria-hidden="true">
-        <span class="q-dot" data-q="0"></span>
-        <span class="q-dot" data-q="1"></span>
-        <span class="q-dot" data-q="2"></span>
-      </div>
-      <div class="kicker" id="progress"></div>
-      <h1 tabindex="-1" id="prompt"></h1>
-      <div id="choices" role="group" aria-labelledby="prompt"></div>
-      <div class="row">
-        <button class="btn-ghost" type="button" id="previous">上一题</button>
-        <button class="btn-primary" type="button" id="forward">下一题</button>
-        <button class="btn-ghost" type="button" id="skipQ">跳过</button>
-      </div>
-      <p class="q-hint">单选，可跳过 · 你的选择会收进最后的心象回照</p>
-    </section>
-
-    <!-- ==================== STAGE 3: 结果心象页 ==================== -->
-    <section hidden id="result" aria-label="心象结果">
-      <div id="pair">
-        <button id="photo" type="button" aria-label="放大图卡"></button>
-        <div id="word"></div>
-      </div>
-
-      <div class="quote-block">
-        <h2>古人之谶</h2>
-        <blockquote id="quote"></blockquote>
-        <cite id="source"></cite>
-      </div>
-
-      <article class="result-card result-card--reflection" id="reflectionCard" hidden>
-        <h2>此刻回照</h2>
-        <div id="reflectionBody"></div>
-      </article>
-
-      <aside class="result-card">
-        <h2>当下的建议</h2>
-        <p id="advice"></p>
-      </aside>
-
-      <div class="result-footer">
-        <button id="again" type="button" class="btn-primary">重新开始</button>
-        <p class="compliance-note">娱乐向自我探索，不是占卜，也不是心理治疗。</p>
-      </div>
-    </section>
-
-    <!-- ==================== STAGE 2: 抽图卡 & 抽词卡 ==================== -->
+    <!-- ==================== STAGE 0-3: 首屏牌阵抽图 & 罗盘抽词 ==================== -->
     <div class="intro" aria-live="polite">
       <svg class="moon" viewBox="0 0 196 38" fill="#ebc98b" aria-hidden="true">
         <defs>
@@ -1428,8 +1638,9 @@
         <circle cx="98" cy="19" r="17" fill="none" stroke="#ebc98b" stroke-width=".6" />
         <circle cx="98" cy="19" r="13" fill="url(#sun)" />
       </svg>
-      <h1 id="title">OH 心象卡</h1>
-      <div id="sub" class="sub">左右滑动选牌，或直接点选一张</div>
+      <h1 id="title">心象卡</h1>
+      <div id="sub" class="sub">心里想着最近的一件事，滑牌抽一张</div>
+      <span class="today-pill" id="todayPill" hidden></span>
     </div>
 
     <section id="stage" aria-label="可先洗牌，左右拖动或用方向键选牌，点击任意一张牌翻开">
@@ -1457,10 +1668,149 @@
     </div>
 
     <div class="step" aria-label="步骤进度">
-      <b class="on">壹 · 图卡</b><em></em><b>贰 · 词卡</b><em></em><b>叁 · 心象</b>
+      <b class="on">壹 · 图卡</b><em></em><b>贰 · 词卡</b><em></em><b>叁 · 五问</b><em></em><b>肆 · 心象</b>
     </div>
 
-    <!-- Universal accessible modals (works on iOS 12+, Android 8+, WeChat/Douyin WebViews) -->
+    <!-- ==================== STAGE 4: 黄金五问（看着图和词答） ==================== -->
+    <section hidden class="flow-panel" id="questions" aria-label="五问探索">
+      <div class="mini-pair">
+        <button type="button" class="mini-art-btn" id="qArtBtn" aria-label="放大查看图卡">
+          <img id="qArtImg" src="" alt="本轮图卡" />
+        </button>
+        <div class="mini-meta">
+          <span class="mini-meta__tag" id="qCardTag">本次图卡与词卡</span>
+          <span class="mini-meta__word" id="qWordText"></span>
+          <span class="mini-meta__hint">轻点左图可放大细看</span>
+        </div>
+      </div>
+
+      <div class="q-dots" id="qDots" aria-hidden="true">
+        <span class="q-dot" data-q="0"></span>
+        <span class="q-dot" data-q="1"></span>
+        <span class="q-dot" data-q="2"></span>
+        <span class="q-dot" data-q="3"></span>
+        <span class="q-dot" data-q="4"></span>
+      </div>
+      <div class="kicker" id="qKicker">1 / 5</div>
+      <h1 tabindex="-1" id="prompt"></h1>
+      <div id="choices" role="group" aria-labelledby="prompt"></div>
+      <div class="echo-bar" id="echoBar" role="status" aria-live="polite"></div>
+
+      <div class="q-bottom">
+        <button class="btn-ghost" type="button" id="qPrev">上一问</button>
+        <span class="q-bottom-note" id="qHint">不用想对错，按第一反应选就行</span>
+        <button class="btn-ghost" type="button" id="qSkip">跳过</button>
+      </div>
+    </section>
+
+    <!-- ==================== STAGE 5: 造句 / 只留一个词 ==================== -->
+    <section hidden class="flow-panel" id="compose" aria-label="留下一句话">
+      <div class="mini-pair">
+        <button type="button" class="mini-art-btn" id="cArtBtn" aria-label="放大查看图卡">
+          <img id="cArtImg" src="" alt="本轮图卡" />
+        </button>
+        <div class="mini-meta">
+          <span class="mini-meta__tag" id="cCardTag">本次图卡与词卡</span>
+          <span class="mini-meta__word" id="cWordText"></span>
+          <span class="mini-meta__hint">想到什么写什么，不必写得漂亮</span>
+        </div>
+      </div>
+
+      <div class="compose-box">
+        <label class="compose-label" id="composeLabel" for="sentenceInput"></label>
+
+        <div class="starter-chips" id="starterChips" aria-label="句式灵感"></div>
+
+        <div id="sentenceWrap">
+          <textarea
+            id="sentenceInput"
+            class="compose-textarea"
+            maxlength="60"
+            placeholder="例如：最近一直绕着这个词打转，其实我想……"
+          ></textarea>
+        </div>
+
+        <div id="singleWordWrap" hidden>
+          <input
+            id="singleWordInput"
+            class="compose-input"
+            type="text"
+            maxlength="12"
+            placeholder="写下此刻冒出来的那个词"
+          />
+        </div>
+
+        <div class="compose-meta-row">
+          <button type="button" class="compose-toggle" id="btnToggleMode">造不出来？只留一个词</button>
+          <span id="charCount">0 / 60</span>
+        </div>
+        <p class="compose-hint" id="composeHint" role="alert"></p>
+      </div>
+
+      <div class="compose-cta-row">
+        <button type="button" class="btn-secondary" id="cBack">回上一问</button>
+        <button type="button" class="btn-primary" id="btnGenerate">生成心象海报</button>
+      </div>
+    </section>
+
+    <!-- ==================== STAGE 6: 结果页 + 1080x1920 分享海报 ==================== -->
+    <section hidden class="flow-panel" id="result" aria-label="心象结果与海报">
+      <div class="poster-wrap">
+        <img id="posterImg" src="" alt="心象卡分享海报" />
+      </div>
+
+      <div class="result-actions">
+        <button type="button" class="btn-primary" id="btnSave">保存海报</button>
+        <button type="button" class="btn-secondary" id="btnRedraw">再抽一张</button>
+      </div>
+
+      <p class="chain-tip" id="chainTip"></p>
+
+      <article class="result-card result-card--reflection">
+        <div class="reading-head">
+          <span>此刻回照</span>
+          <span id="readingPairTag"></span>
+        </div>
+        <div id="readingBody"></div>
+      </article>
+
+      <!-- Optional collapsible: Cultural quote resonance (no fortune-telling framing) -->
+      <div class="accordion-card" id="quoteAccordion">
+        <button type="button" class="accordion-trigger" id="quoteToggle" aria-expanded="false">
+          <span>雅句共鸣 · 赏一句古文余韵</span>
+          <span class="chev">▾</span>
+        </button>
+        <div class="accordion-body">
+          <p class="resonance-quote" id="quoteText"></p>
+          <cite class="resonance-source" id="quoteSource"></cite>
+        </div>
+      </div>
+
+      <!-- Optional collapsible: Deep reflection layer (non-blocking) -->
+      <div class="accordion-card" id="deepAccordion">
+        <button type="button" class="accordion-trigger" id="deepToggle" aria-expanded="false">
+          <span>再往深处看一眼（选填）</span>
+          <span class="chev">▾</span>
+        </button>
+        <div class="accordion-body">
+          <div class="deep-field">
+            <label for="deepLine1">如果画里的人或物能开口，第一句会说什么？</label>
+            <input id="deepLine1" class="compose-input" type="text" maxlength="40" placeholder="写下你想到的那一句……" />
+          </div>
+          <div class="deep-field">
+            <label for="deepLine2">如果画面动起来，下一秒会发生什么？</label>
+            <input id="deepLine2" class="compose-input" type="text" maxlength="40" placeholder="你希望或以为会怎么动？" />
+          </div>
+          <div class="deep-update-row">
+            <button type="button" class="btn-secondary" id="btnUpdateDeep">写入并更新海报</button>
+          </div>
+        </div>
+      </div>
+
+      <p class="compliance-note">娱乐向自我探索，不是占卜，也不是心理治疗。</p>
+    </section>
+
+    <!-- Universal accessible modals -->
     <div class="modal-overlay" id="zoomModal" role="dialog" aria-modal="true" aria-label="放大卡面">
       <div class="modal-box modal-box--zoom">
         <div id="zoomSlot"></div>
@@ -1468,16 +1818,18 @@
       </div>
     </div>
 
-    <div class="modal-overlay" id="guideModal" role="dialog" aria-modal="true" aria-label="抽卡说明">
+    <div class="modal-overlay" id="guideModal" role="dialog" aria-modal="true" aria-label="玩法说明">
       <div class="modal-box">
-        <h2>抽卡说明</h2>
-        <p>先用三道小问题回想这一年（每题皆可跳过），你的回答会融入最后的心象回照里。</p>
-        <p>壹　洗牌后，左右滑动或轻点选一张牌，翻开属于你的图卡；如果不合眼缘可以点「换一张」，轻触图面可放大细看。</p>
-        <p>贰　点「抽取词卡」，从 88 张词卡中独立随机抽出一词。</p>
-        <p>叁　点「查看结果」，结合古人之谶、此刻回照与当下的建议，照见眼下心境。</p>
+        <h2>玩法说明</h2>
+        <p>壹　心里想着最近的一件事，滑牌或洗牌后点选一张图卡；若不合眼缘，可随时点「换一张」，轻触图面可放大细看。</p>
+        <p>贰　转动罗盘，从 60 个生活向词卡中独立随机抽出一词。</p>
+        <p>叁　对着这幅画和这个词答 5 道轻问题（每问都可跳过），再用词卡留一句自己的话。</p>
+        <p>肆　生成高清分享海报，所有内容仅在你本地手机计算，不上传、不收集个人信息。</p>
         <button class="btn-primary" type="button" id="closeGuide">知道了</button>
       </div>
     </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
   </main>
 
   <script src="./oh-data.js"></script>
@@ -1485,21 +1837,19 @@
     (function () {
       "use strict";
 
-      /* ==================== 0. ADAPTIVE DEVICE TIER DETECTION ==================== */
+      /* ==================== 0. ADAPTIVE DEVICE TIER ==================== */
       const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       const isCoarsePointer = window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
       const hwCores = navigator.hardwareConcurrency || 4;
       const devMem = navigator.deviceMemory || 4;
       const isLowTier = reduced || hwCores <= 4 || devMem <= 3;
-      if (isLowTier) {
-        document.body.classList.add("low-tier");
-      }
+      if (isLowTier) document.body.classList.add("low-tier");
 
-      const DATA = window.YYS_OH_DATA || { logoDataUri: "", questions: [], quotes: [], entries: [] };
-      const questions = DATA.questions || [];
+      const DATA = window.YYS_XINXIANG_DATA || { logoDataUri: "", quotes: [], words: [] };
       const quotes = DATA.quotes || [];
-      const entries = DATA.entries || [];
-      const words = entries.map(function (e) { return e[0]; });
+      const words = DATA.words && DATA.words.length ? DATA.words : ["停顿", "边界", "放下", "勇气", "光", "自己"];
+      const DECK_COUNT = 88;
+      const TOTAL_Q = 5;
 
       const $ = function (id) { return document.getElementById(id); };
       const main = document.querySelector("main");
@@ -1515,8 +1865,9 @@
       const zoomModal = $("zoomModal");
       const zoomSlot = $("zoomSlot");
       const guideModal = $("guideModal");
+      const brandLogo = $("brandLogo");
+      const toastEl = $("toast");
 
-      // Safe cross-browser children replacement (works on iOS <14 & Android <86)
       function setChildren(parent, nodes) {
         parent.innerHTML = "";
         for (let i = 0; i < nodes.length; i++) {
@@ -1524,21 +1875,27 @@
         }
       }
 
-      // Brand header logo (populated with crisp transparent gold emblem once baked)
-      const brandLogo = $("brandLogo");
+      let toastTimer = null;
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add("is-shown");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          toastEl.classList.remove("is-shown");
+        }, 2300);
+      }
 
-      const repeat = function (n, fn) {
+      function repeat(n, fn) {
         let out = "";
         for (let i = 0; i < n; i++) out += fn(i);
         return out;
-      };
+      }
 
-      const star = function (x, y, r) {
+      function star(x, y, r) {
         return `<path fill="currentColor" stroke="none" transform="translate(${x} ${y}) scale(${r})" d="M0 -1Q.1 -.1 1 0 Q.1 .1 0 1 Q-.1 .1 -1 0Q-.1 -.1 0 -1"/>`;
-      };
+      }
 
-      // Lighter 60-tick compass rings (half the SVG paths, visually identical crispness)
-      const rings = function (x, y, r) {
+      function rings(x, y, r) {
         return (
           `<g transform="translate(${x} ${y}) scale(${r / 100})" stroke="currentColor" fill="none">` +
           repeat(4, function (i) { return `<circle r="${[78, 82, 96, 100][i]}" stroke-width="${[0.8, 0.4, 0.45, 0.8][i]}"/>`; }) +
@@ -1552,12 +1909,13 @@
           }) +
           "</g>"
         );
-      };
+      }
 
-      /* ==================== 1. BAKE CARD BACK BITMAP ONCE (1000x DOM & GPU REDUCTION) ==================== */
+      /* ==================== 1. BAKE TRANSPARENT GOLD LOGO & CARD BACK ONCE ==================== */
       let bakedCardBackSrc = "";
+      let bakedMarkDataUri = "";
 
-      function bakeCardBackBitmap(onReady) {
+      function bakeBrandAndBack(onReady) {
         const W = isLowTier ? 270 : 360;
         const H = Math.round((W * 5) / 3);
         const c = document.createElement("canvas");
@@ -1565,7 +1923,6 @@
         c.height = H;
         const ctx = c.getContext("2d");
 
-        // Rich deep-teal obsidian gradient background
         const bg = ctx.createRadialGradient(W * 0.5, H * 0.44, W * 0.05, W * 0.5, H * 0.5, H * 0.62);
         bg.addColorStop(0, "#1b3032");
         bg.addColorStop(0.75, "#0a1418");
@@ -1573,7 +1930,6 @@
         ctx.fillStyle = bg;
         ctx.fillRect(0, 0, W, H);
 
-        // Build clean SVG card-back artwork and draw once onto bitmap canvas
         const svgStr =
           '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 300" fill="none" stroke="#e7c181" stroke-width=".72" color="#e7c181">' +
           '<rect x="5" y="5" width="170" height="290" rx="6"/><rect x="9" y="9" width="162" height="282" rx="4" opacity=".65"/>' +
@@ -1596,20 +1952,27 @@
         let svgDone = false;
         let logoDone = false;
 
+        // Clean proportional crop: flame mark strictly ends at y=0.65 (zero residual text!)
         function makeGoldLogoCanvas(img, cropMarkOnly) {
           const nw = img.naturalWidth;
           const nh = img.naturalHeight;
-          // Crop: header mark crops upper flame emblem cleanly; card back keeps flame + "玉瑶司"
-          const sx = cropMarkOnly ? Math.round(nw * 0.16) : Math.round(nw * 0.08);
-          const sy = cropMarkOnly ? Math.round(nh * 0.08) : Math.round(nh * 0.06);
-          const sw = cropMarkOnly ? Math.round(nw * 0.68) : Math.round(nw * 0.84);
-          const sh = cropMarkOnly ? Math.round(nh * 0.66) : Math.round(nh * 0.86);
+          const sx = Math.round(nw * (cropMarkOnly ? 0.14 : 0.08));
+          const sy = Math.round(nh * (cropMarkOnly ? 0.05 : 0.06));
+          const sw = Math.round(nw * (cropMarkOnly ? 0.72 : 0.84));
+          const sh = Math.round(nh * (cropMarkOnly ? 0.60 : 0.86));
           const size = 200;
           const lc = document.createElement("canvas");
           lc.width = size;
           lc.height = size;
           const lctx = lc.getContext("2d");
-          lctx.drawImage(img, sx, sy, sw, sh, 0, 0, size, size);
+          const aspect = sw / sh;
+          let dw = size;
+          let dh = size;
+          if (aspect > 1) dh = size / aspect;
+          else dw = size * aspect;
+          const dx = (size - dw) / 2;
+          const dy = (size - dh) / 2;
+          lctx.drawImage(img, sx, sy, sw, sh, dx, dy, dw, dh);
           const id = lctx.getImageData(0, 0, size, size);
           const d = id.data;
           for (let i = 0; i < d.length; i += 4) {
@@ -1631,17 +1994,13 @@
               ctx.drawImage(svgImg, 0, 0, W, H);
             }
             if (logoImg.complete && logoImg.naturalWidth > 0) {
-              // 1. Header crisp transparent gold flame emblem
               const markCanvas = makeGoldLogoCanvas(logoImg, true);
-              brandLogo.src = markCanvas.toDataURL("image/png");
+              bakedMarkDataUri = markCanvas.toDataURL("image/png");
+              brandLogo.src = bakedMarkDataUri;
 
-              // 2. Card-back center crisp transparent gold emblem (flame + 玉瑶司)
               const fullCanvas = makeGoldLogoCanvas(logoImg, false);
               const lw = W * 0.44;
-              const lh = lw;
-              const lx = (W - lw) / 2;
-              const ly = H * 0.37;
-              ctx.drawImage(fullCanvas, lx, ly, lw, lh);
+              ctx.drawImage(fullCanvas, (W - lw) / 2, H * 0.37, lw, lw);
             }
             bakedCardBackSrc = c.toDataURL("image/png");
           } catch (e) {
@@ -1656,7 +2015,7 @@
         logoImg.src = DATA.logoDataUri || "./originals/logo.webp";
       }
 
-      /* ==================== 2. ZERO-JANK LANDSCAPE CANVAS (ADAPTIVE DPR) ==================== */
+      /* ==================== 2. ZERO-JANK LANDSCAPE CANVAS ==================== */
       let lastLandW = 0;
       let lastLandH = 0;
       function landscape(force) {
@@ -1668,8 +2027,7 @@
         lastLandW = w;
         lastLandH = h;
 
-        const maxDpr = isLowTier ? 1.25 : 1.5;
-        const d = Math.min(window.devicePixelRatio || 1, maxDpr);
+        const d = Math.min(window.devicePixelRatio || 1, isLowTier ? 1.25 : 1.5);
         c.width = Math.round(w * d);
         c.height = Math.round(h * d);
         const g = c.getContext("2d");
@@ -1678,8 +2036,7 @@
         let seed = 633;
         const rand = function () { return (seed = (seed * 16807) % 2147483647) / 2147483647; };
 
-        const starCap = isLowTier ? 110 : 200;
-        const starCount = Math.min(starCap, Math.floor((w * h) / 4200));
+        const starCount = Math.min(isLowTier ? 110 : 190, Math.floor((w * h) / 4200));
         for (let i = 0; i < starCount; i++) {
           const x = rand() * w;
           const y = rand() * h * 0.78;
@@ -1750,7 +2107,7 @@
         }
       }
 
-      /* ==================== 3. AUDIO & SAFE RANDOM ==================== */
+      /* ==================== 3. AUDIO, RANDOM & LIGHT DAILY COUNTER ==================== */
       let audio = null;
       let muted = true;
 
@@ -1782,18 +2139,12 @@
         tone(2);
       };
 
-      function openModal(overlay) {
-        overlay.classList.add("is-open");
-      }
-      function closeModal(overlay) {
-        overlay.classList.remove("is-open");
-      }
+      function openModal(el) { el.classList.add("is-open"); }
+      function closeModal(el) { el.classList.remove("is-open"); }
 
       $("help").onclick = function () { openModal(guideModal); };
       $("closeGuide").onclick = function () { closeModal(guideModal); };
-      guideModal.addEventListener("click", function (e) {
-        if (e.target === guideModal) closeModal(guideModal);
-      });
+      guideModal.addEventListener("click", function (e) { if (e.target === guideModal) closeModal(guideModal); });
 
       function random(n) {
         if (window.crypto && window.crypto.getRandomValues) {
@@ -1813,37 +2164,114 @@
         return "./cards/" + String(numId).padStart(2, "0") + ".jpg";
       }
 
-      /* ==================== 4. STATE & STORAGE ==================== */
+      function getTodayKey() {
+        const d = new Date();
+        return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate();
+      }
+
+      function readDailyCount() {
+        try {
+          const raw = JSON.parse(localStorage.getItem("yys-daily-count") || "null");
+          if (raw && raw.date === getTodayKey()) return raw.count || 0;
+        } catch (e) {}
+        return 0;
+      }
+
+      function bumpDailyCount() {
+        try {
+          const count = readDailyCount() + 1;
+          localStorage.setItem("yys-daily-count", JSON.stringify({ date: getTodayKey(), count: count }));
+          return count;
+        } catch (e) {
+          return 1;
+        }
+      }
+
+      function updateTodayPill() {
+        const n = readDailyCount();
+        const pill = $("todayPill");
+        if (n > 0) {
+          pill.textContent = "今日已探索 " + n + " 张 · 明天也能再来抽一张";
+          pill.hidden = false;
+        } else {
+          pill.hidden = true;
+        }
+      }
+
+      /* ==================== 4. APP STATE ==================== */
       let deck = [];
       let index = 0;
-      let phase = -1;
+      // phase: 0=fan, 1=flipped art, 2=word ready, 3=word landed, 4=golden 5 Qs, 5=compose, 6=result
+      let phase = 0;
       let busy = false;
       let card = 0;
-      let num = 0;
-      let answers = [null, null, null];
-      let q = 0;
+      let lastCard = 0;
+      let wordIdx = 0;
       let seenCards = new Set();
+      let qStep = 0;
+      let inMoodFollowup = false;
+      let echoTimer = null;
+      let pendingAdvance = null;
+      let answers = {
+        q1: null,
+        q1Change: null,
+        q2: null,
+        q3: null,
+        q3Key: null,
+        q4: null,
+        q5: null
+      };
+      let composeMode = "sentence";
+      let userText = "";
+      let deepLine1 = "";
+      let deepLine2 = "";
+      let poster = { dataUrl: "", blob: null };
 
-      const STORAGE_KEY = "yys-oh-v4";
-      function saveSession() {
-        try {
-          sessionStorage.setItem(STORAGE_KEY, JSON.stringify({ phase: phase, card: card, num: num, answers: answers }));
-        } catch (e) {}
+      function clearEchoTimers() {
+        clearTimeout(echoTimer);
+        echoTimer = null;
+        pendingAdvance = null;
+      }
+
+      function resetRound() {
+        clearEchoTimers();
+        wordIdx = 0;
+        qStep = 0;
+        inMoodFollowup = false;
+        answers = { q1: null, q1Change: null, q2: null, q3: null, q3Key: null, q4: null, q5: null };
+        composeMode = "sentence";
+        userText = "";
+        deepLine1 = "";
+        deepLine2 = "";
+        poster = { dataUrl: "", blob: null };
+        $("deepLine1").value = "";
+        $("deepLine2").value = "";
+        $("quoteAccordion").classList.remove("is-open");
+        $("deepAccordion").classList.remove("is-open");
+        $("quoteToggle").setAttribute("aria-expanded", "false");
+        $("deepToggle").setAttribute("aria-expanded", "false");
       }
 
       function mix() {
         deck = [];
-        for (let i = 1; i <= 88; i++) deck.push(i);
-        for (let i = 87; i > 0; i--) {
+        for (let i = 1; i <= DECK_COUNT; i++) deck.push(i);
+        for (let i = DECK_COUNT - 1; i > 0; i--) {
           const k = random(i + 1);
           const tmp = deck[i];
           deck[i] = deck[k];
           deck[k] = tmp;
         }
+        // Avoid repeating last completed round card right at index 0
+        if (lastCard && deck[0] === lastCard && deck.length > 1) {
+          const swapIdx = 1 + random(deck.length - 1);
+          const tmp = deck[0];
+          deck[0] = deck[swapIdx];
+          deck[swapIdx] = tmp;
+        }
         index = 0;
       }
 
-      /* ==================== 5. LAZY CARD LOADER + OFF-THREAD DECODE + ZOOM ==================== */
+      /* ==================== 5. LAZY CARD LOADER + ZOOM ==================== */
       let current = null;
       let zoomOriginSlot = null;
 
@@ -1851,11 +2279,9 @@
         if (!zoomModal.classList.contains("is-open")) return;
         closeModal(zoomModal);
         if (current && current.status === "ready" && zoomSlot.contains(current.img)) {
-          if (phase === 4 && $("photo")) {
-            setChildren($("photo"), [current.img]);
-          } else if (phase === 1 && zoomOriginSlot) {
+          if (phase === 1 && zoomOriginSlot) {
             setChildren(zoomOriginSlot, [current.img]);
-          } else if (phase >= 2) {
+          } else if (phase === 2 || phase === 3) {
             paintCard();
           }
         }
@@ -1867,10 +2293,17 @@
         }
       });
 
-      function enlarge(originEl) {
+      function enlargeFromCurrent(originEl) {
         if (!current || current.status !== "ready") return;
         zoomOriginSlot = originEl || null;
-        setChildren(zoomSlot, [current.img]);
+        if (originEl) {
+          setChildren(zoomSlot, [current.img]);
+        } else {
+          const clone = new Image();
+          clone.src = cardUrl(card);
+          clone.alt = "本轮图卡放大";
+          setChildren(zoomSlot, [clone]);
+        }
         openModal(zoomModal);
       }
 
@@ -1893,11 +2326,8 @@
         }
 
         img.onload = function () {
-          if (img.decode) {
-            img.decode().then(markReady, markReady);
-          } else {
-            markReady();
-          }
+          if (img.decode) img.decode().then(markReady, markReady);
+          else markReady();
         };
         img.onerror = function () {
           if (current !== entry) return;
@@ -1910,34 +2340,20 @@
       }
 
       function paintCard() {
-        if (!current || phase <= 0 || zoomModal.classList.contains("is-open")) return;
+        if (!current || phase <= 0 || phase >= 4 || zoomModal.classList.contains("is-open")) return;
         const img = current.img;
         const status = current.status;
         const id = current.id;
         const retry = function () { loadCard(Number(id)); };
 
-        if (phase === 4) {
-          const photo = $("photo");
-          photo.disabled = status === "loading";
-          if (status === "ready") {
-            img.classList.add("is-loaded");
-            setChildren(photo, [img]);
-            photo.onclick = function () { enlarge(photo); };
-          } else {
-            photo.textContent = status === "loading" ? "加载中…" : "点击重试";
-            photo.onclick = retry;
-          }
-          return;
-        }
-
-        if (phase >= 2) {
+        if (phase === 2 || phase === 3) {
           recall.disabled = status === "loading";
           if (status === "ready") {
             img.classList.add("is-loaded");
             const label = document.createElement("span");
-            label.innerHTML = "本轮图卡<small>点击放大</small>";
+            label.innerHTML = id + "号图<small>点击放大</small>";
             setChildren(recall, [img, label]);
-            recall.onclick = function () { enlarge(null); };
+            recall.onclick = function () { enlargeFromCurrent(null); };
           } else {
             recall.textContent = status === "loading" ? "加载中…" : "重试图卡";
             recall.onclick = retry;
@@ -1952,24 +2368,21 @@
           if (!frontFace.contains(img)) setChildren(frontFace, [img]);
           $("sub").textContent = "轻触画面可放大细看，也可点击「换一张」";
         } else if (status === "failed") {
-          $("sub").textContent = "图片加载受阻，可点击重试或按卡号取卡";
+          $("sub").textContent = "图片加载受阻，可点击重试";
           const fb = document.createElement("div");
           fb.className = "flip-fallback";
-          fb.innerHTML = "<span>卡号</span><strong>" + id + "</strong>";
+          fb.innerHTML = "<span>图号</span><strong>" + id + "</strong>";
           const rBtn = document.createElement("button");
           rBtn.type = "button";
           rBtn.textContent = "重新加载";
-          rBtn.onclick = function (e) {
-            e.stopPropagation();
-            retry();
-          };
+          rBtn.onclick = function (e) { e.stopPropagation(); retry(); };
           fb.appendChild(rBtn);
           setChildren(frontFace, [fb]);
         }
       }
 
-      /* ==================== 6. VIRTUALIZED POOLED FAN (ONLY 9-13 DOM CARDS!) ==================== */
-      let poolHalf = 4; // 9 cards on mobile ([-4..+4]), 13 on desktop ([-6..+6])
+      /* ==================== 6. VIRTUALIZED POOLED FAN ==================== */
+      let poolHalf = 4;
       let poolSlots = [];
       let hoveredCardEl = null;
       let sheenTimer = null;
@@ -1978,20 +2391,15 @@
       function markFanAnimating(ms) {
         fan.classList.add("is-anim");
         clearTimeout(animReleaseTimer);
-        animReleaseTimer = setTimeout(function () {
-          fan.classList.remove("is-anim");
-        }, ms || 420);
+        animReleaseTimer = setTimeout(function () { fan.classList.remove("is-anim"); }, ms || 420);
       }
 
       function buildCardPool() {
         const desiredHalf = window.innerWidth < 760 ? (isLowTier ? 4 : 5) : 6;
         if (poolSlots.length && desiredHalf === poolHalf) {
-          // Update bitmap src once baked
           for (let i = 0; i < poolSlots.length; i++) {
             const img = poolSlots[i].querySelector(".card-back-img");
-            if (img && bakedCardBackSrc && img.src !== bakedCardBackSrc) {
-              img.src = bakedCardBackSrc;
-            }
+            if (img && bakedCardBackSrc && img.src !== bakedCardBackSrc) img.src = bakedCardBackSrc;
           }
           return;
         }
@@ -2028,7 +2436,7 @@
 
       function triggerCardSheen(targetCard) {
         if (isLowTier) return;
-        const cardEl = targetCard || fan.querySelector(".card.active");
+        const cardEl = targetCard || poolSlots[poolHalf];
         if (!cardEl) return;
         const sheen = cardEl.querySelector(".card-sheen");
         if (!sheen) return;
@@ -2046,10 +2454,9 @@
 
         for (let idx = 0; idx < poolSlots.length; idx++) {
           const el = poolSlots[idx];
-          const i = idx - poolHalf; // -poolHalf .. +poolHalf
+          const i = idx - poolHalf;
           const k = Math.abs(i);
-          const cardSlotIdx = ((index + i) % 88 + 88) % 88;
-          el.dataset.i = String(cardSlotIdx);
+          el.dataset.i = String(((index + i) % DECK_COUNT + DECK_COUNT) % DECK_COUNT);
           const a = i * Math.min(3.8, 28 / Math.max(4, poolHalf));
           const x = i * dx;
           const y = x * Math.tan((a * Math.PI) / 360);
@@ -2063,8 +2470,7 @@
           s.opacity = i === 0 ? "1" : Math.max(0.52, 0.94 - k * 0.065).toFixed(2);
         }
 
-        const counterEl = $("deckCounter");
-        if (counterEl) counterEl.textContent = (index + 1) + " / 88";
+        $("deckCounter").textContent = (index + 1) + " / " + DECK_COUNT;
 
         if (shiftDir) {
           clearHoverFocus();
@@ -2072,7 +2478,6 @@
           const auraX = Math.max(-46, Math.min(46, shiftDir * 28));
           fanAura.style.transform = "translate3d(" + auraX + "px, -6px, 0) scale(1.05)";
 
-          // Tactile incoming pop on discrete taps (skip during high-speed continuous drag to keep 60fps!)
           const incoming = poolSlots[poolHalf];
           if (!fromDrag && incoming && !reduced && incoming.animate) {
             const ty = parseFloat(incoming.style.getPropertyValue("--y")) || 0;
@@ -2096,8 +2501,8 @@
 
       function move(nextIndex, fromDrag) {
         if (busy || phase !== 0) return;
-        const delta = ((nextIndex - index + 132) % 88) - 44;
-        index = ((nextIndex % 88) + 88) % 88;
+        const delta = ((nextIndex - index + 132) % DECK_COUNT) - 44;
+        index = ((nextIndex % DECK_COUNT) + DECK_COUNT) % DECK_COUNT;
         renderFan(delta > 0 ? 1 : delta < 0 ? -1 : 0, fromDrag);
         tone(index % 5);
       }
@@ -2111,7 +2516,6 @@
         if (e.key === "ArrowRight") move(index + 1, false);
       });
 
-      // Desktop/mouse hover focus & aura transfer (skipped for touch pointers)
       if (!isCoarsePointer) {
         fan.addEventListener("pointerover", function (e) {
           if (phase !== 0 || busy || isDragging || e.pointerType === "touch") return;
@@ -2135,7 +2539,6 @@
         });
       }
 
-      // rAF-throttled touch/pointer drag across 88 cards (butter smooth on 60Hz & 120Hz phones)
       let dragStart = null;
       let isDragging = false;
       let pendingDragX = null;
@@ -2145,7 +2548,7 @@
         dragRafId = 0;
         if (!dragStart || pendingDragX === null) return;
         const dx = dragStart.x - pendingDragX;
-        const target = (dragStart.i + Math.round(dx / dragStart.step) + 8800) % 88;
+        const target = (dragStart.i + Math.round(dx / dragStart.step) + 8800) % DECK_COUNT;
         if (target !== index) move(target, true);
       }
 
@@ -2177,10 +2580,7 @@
       };
 
       stage.onpointercancel = stage.onlostpointercapture = function (e) {
-        if (e.isPrimary) {
-          dragStart = null;
-          pendingDragX = null;
-        }
+        if (e.isPrimary) { dragStart = null; pendingDragX = null; }
       };
 
       stage.onpointerup = function (e) {
@@ -2188,14 +2588,12 @@
         const pick = dragStart;
         dragStart = null;
         pendingDragX = null;
-        if (isDragging || busy || phase !== 0 || !pick.button || Math.hypot(pick.x - e.clientX, pick.y - e.clientY) > 9) {
-          return;
-        }
+        if (isDragging || busy || phase !== 0 || !pick.button || Math.hypot(pick.x - e.clientX, pick.y - e.clientY) > 9) return;
         index = Number(pick.button.dataset.i);
         advance(pick.button);
       };
 
-      /* ==================== 7. ADAPTIVE 60FPS SHUFFLE ANIMATION ==================== */
+      /* ==================== 7. ADAPTIVE SHUFFLE ==================== */
       shuffleBtn.onclick = async function () {
         if (busy || phase !== 0) return;
         busy = true;
@@ -2216,10 +2614,7 @@
         }
 
         try {
-          if (reduced || !fan.animate) {
-            tone(2);
-            return;
-          }
+          if (reduced || !fan.animate) { tone(2); return; }
           controls.forEach(function (b) { b.disabled = true; });
           if (label) label.textContent = "洗牌中";
           const cards = poolSlots;
@@ -2312,15 +2707,12 @@
               frame(1, home)
             ], duration, 0);
           }
-
           play(shuffleBtn.firstElementChild, [{ transform: "rotate(0)" }, { transform: "rotate(720deg)" }], duration, 0);
           [0, 0.24, 0.42, 0.54, 0.68, 0.82].forEach(function (ratio, k) {
             timers.push(setTimeout(function () { tone([0, 2, 3, 1, 2, 4][k]); }, Math.round(duration * ratio)));
           });
-
           await anim[anim.length - 1].finished;
         } catch (err) {
-          // Graceful fallback if Web Animations interrupted
         } finally {
           timers.forEach(clearTimeout);
           anim.forEach(function (a) { try { a.cancel(); } catch (e) {} });
@@ -2336,139 +2728,7 @@
         }
       };
 
-      /* ==================== 8. THREE OPENING QUESTIONS ==================== */
-      function setFrameFlow(isFlow) {
-        main.classList.toggle("flow", isFlow);
-        $("questions").hidden = phase !== -1;
-        $("result").hidden = phase !== 4;
-        window.scrollTo(0, 0);
-        requestAnimationFrame(function () { landscape(false); });
-      }
-
-      function ask(i, animateSwitch) {
-        function renderQ() {
-          q = i;
-          phase = -1;
-          const qPair = questions[i];
-          const promptText = qPair[0];
-          const options = qPair[1];
-          $("progress").textContent = "心象卡 · 第" + ["一", "二", "三"][i] + "问";
-          $("prompt").innerText = promptText.replace("，", "，\n");
-          $("previous").hidden = i === 0;
-          $("forward").textContent = i === 2 ? "进入抽卡" : "下一题";
-
-          document.querySelectorAll(".q-dot").forEach(function (dot, idx) {
-            dot.classList.toggle("is-current", idx === i);
-            dot.classList.toggle("is-done", idx < i);
-          });
-
-          const choiceNodes = options.map(function (text, k) {
-            const b = document.createElement("button");
-            b.type = "button";
-            b.textContent = text;
-            b.onclick = function () {
-              answers[i] = k;
-              syncSelected();
-              tone(k);
-              saveSession();
-            };
-            return b;
-          });
-
-          function syncSelected() {
-            $("forward").disabled = answers[i] == null;
-            for (let k = 0; k < choiceNodes.length; k++) {
-              choiceNodes[k].setAttribute("aria-pressed", String(answers[i] === k));
-            }
-          }
-
-          setChildren($("choices"), choiceNodes);
-          syncSelected();
-          setFrameFlow(true);
-          try { $("prompt").focus({ preventScroll: true }); } catch (e) {}
-        }
-
-        if (animateSwitch && !reduced) {
-          $("questions").classList.add("is-switching");
-          setTimeout(function () {
-            renderQ();
-            $("questions").classList.remove("is-switching");
-          }, 140);
-        } else {
-          renderQ();
-        }
-      }
-
-      $("previous").onclick = function () { ask(Math.max(0, q - 1), true); };
-      $("forward").onclick = function () { if (q < 2) ask(q + 1, true); else show(0); };
-      $("skipQ").onclick = function () {
-        answers[q] = null;
-        saveSession();
-        if (q < 2) ask(q + 1, true);
-        else show(0);
-      };
-
-      /* ==================== 9. PERSONALIZED REFLECTION (LINKING 3 QUESTIONS) ==================== */
-      function buildPersonalReflection(ans, wordName) {
-        const q1Label = ans[0] != null && questions[0] ? questions[0][1][ans[0]] : null;
-        const q2Label = ans[1] != null && questions[1] ? questions[1][1][ans[1]] : null;
-        const q3Label = ans[2] != null && questions[2] ? questions[2][1][ans[2]] : null;
-        if (!q1Label && !q2Label && !q3Label) return [];
-
-        const q1Sense = {
-          "火、灯、余烬": "心里一直留着一点热意和光亮，哪怕烧久了有些疲惫，那股火种也没真正熄掉",
-          "水、雨、河、海": "这一年的情绪和变化流动得很快，时而漫过脚踝，时而又归于深沉平静",
-          "山、墙、门、石头": "你面对过不少实打实的门槛和边界，很多事都需要一步步稳住去扛",
-          "风、窗帘、树、草": "四周总有轻轻的变动和呼吸感，很多念头在吹动，还没急着定型",
-          "路、桥、车站、走廊": "你总像在路上、在经过、在过渡，很少真正停下来把行囊放下",
-          "房间、镜子、空椅、床": "这一年里独处和自我对照的时刻格外多，心里安静却装了不少细碎念头",
-          "人群、桌子、手、背影": "牵动你最多的还是人与人之间的聚散、相处和那些没说完的挂念",
-          "动物、鸟、马、鱼、猫、狗": "你心里一直守着一份鲜活的本能——想自在呼吸、也渴望被温柔接住",
-          "说不清": "很多感受交织在一起，一时半会儿很难归到哪一类，说明这一年装得挺满"
-        };
-
-        const q2Sense = {
-          "推进": "你的习惯是先迎上去「推进」，不爱干等着事情自己变好",
-          "等一等": "你会先选择「等一等」，给局势也给自己留出一拍缓冲的余地",
-          "绕过去": "你懂得灵活「绕过去」，不想在死胡同里白白硬撞消耗",
-          "停下来": "你会允许自己先「停下来」，在安静里重新找回节奏",
-          "找人": "你愿意向外「找人」商量或借力，不把所有重量都闷在自己心里",
-          "自己扛": "你的第一反应常常是「自己扛」，习惯先把难处咽下来自己消化",
-          "说不清": "卡住时的反应因事而异，你并没有把自己锁死在同一种套路里"
-        };
-
-        const q3Sense = {
-          "撑住、扛过去、好累": "嘴边常念着「撑住、扛过去、好累」——你已经走过很长一段硬撑的路，现在其实可以松一松肩",
-          "再等等、以后再说、看情况": "心里常闪过「再等等、以后再说、看情况」——有些事不是不想做，只是还在等一个真正踏实的契机",
-          "我不行、还不够、我应该": "总在心里用「我不行、还不够、我应该」敲打自己，其实你对自己的要求一直比别人高得多",
-          "算了、随便、都行": "常常说出「算了、随便、都行」——那多半不是真的不在乎，而是攒了太多没处安放的倦意",
-          "我怕、不敢、万一呢": "心里绕着「我怕、不敢、万一呢」——那份小心翼翼背后，是你对这件事真心的看重",
-          "没事、我可以、不用管我": "习惯替别人省心、嘴上说着「没事、我可以、不用管我」，却很少把自己也排在前面照顾",
-          "必须、不能错、不能停": "弦一直绷在「必须、不能错、不能停」上，久了容易忘记，偶尔慢半拍天也不会塌",
-          "说不清 / 不想选": "心里那句常念的话一时说不清或不想归类，留一点空白给自己本来就很真实"
-        };
-
-        const p1Parts = [];
-        if (q1Label && q1Sense[q1Label]) {
-          p1Parts.push(
-            q1Label === "说不清"
-              ? "回看这一年，" + q1Sense[q1Label] + "。"
-              : "回看这一年，你选了「" + q1Label + "」——" + q1Sense[q1Label] + "。"
-          );
-        }
-        if (q2Label && q3Label && q2Sense[q2Label] && q3Sense[q3Label]) {
-          p1Parts.push("遇到卡住时，" + q2Sense[q2Label] + "；同时" + q3Sense[q3Label] + "。");
-        } else if (q2Label && q2Sense[q2Label]) {
-          p1Parts.push("遇到卡住的时候，" + q2Sense[q2Label] + "。");
-        } else if (q3Label && q3Sense[q3Label]) {
-          p1Parts.push("这一年里，" + q3Sense[q3Label] + "。");
-        }
-
-        const p2 = "带着这份心境，你亲手翻出上面这张图，又抽到了「" + wordName + "」。把开场这三个念头和眼前的一图一词对照着看看，再合着上面的古人之谶与底下的当下建议——不用一口气改变全部，先照着松开一小格就够了。";
-        return [p1Parts.join(""), p2].filter(Boolean);
-      }
-
-      /* ==================== 10. 3D FLIP REVEAL + SWAP CARD ==================== */
+      /* ==================== 8. 3D FLIP & SWAP ==================== */
       function mount3DFlip(cardNum, immediateFlipped) {
         solo.innerHTML =
           '<div class="reveal-wrap">' +
@@ -2484,7 +2744,7 @@
         const halo = $("revealHalo");
         const frontFace = flipCard.querySelector(".flip-face--front");
 
-        flipScene.onclick = function () { enlarge(frontFace); };
+        flipScene.onclick = function () { enlargeFromCurrent(frontFace); };
         loadCard(cardNum);
 
         if (immediateFlipped || reduced) {
@@ -2517,9 +2777,8 @@
         }
         card = pool[random(pool.length)];
         seenCards.add(card);
-        saveSession();
-
         loadCard(card);
+
         const flipCard = $("flipCard");
         if (flipCard && !reduced) {
           flipCard.classList.remove("is-flipped", "is-settled");
@@ -2540,52 +2799,883 @@
         }
       };
 
-      /* ==================== 11. RESULT & PHASE CONTROLLER ==================== */
-      function renderResult() {
-        const qData = quotes[card - 1];
-        const eData = entries[num - 1];
-        const wordName = eData[0];
-
-        $("quote").textContent = qData[0];
-        $("source").textContent = qData[1];
-        $("advice").textContent = eData[1];
-
-        $("word").innerHTML = `<svg viewBox="0 0 220 220" aria-hidden="true">${rings(110, 110, 102)}</svg><strong></strong>`;
-        $("word").lastChild.textContent = wordName;
-        $("word").classList.toggle("long", wordName.length > 2);
-
-        const reflParas = buildPersonalReflection(answers, wordName);
-        const reflCard = $("reflectionCard");
-        const reflBody = $("reflectionBody");
-        if (reflParas.length > 0) {
-          setChildren(
-            reflBody,
-            reflParas.map(function (txt) {
-              const p = document.createElement("p");
-              p.textContent = txt;
-              return p;
-            })
-          );
-          reflCard.hidden = false;
-        } else {
-          reflCard.hidden = true;
+      /* ==================== 9. GOLDEN 5 QUESTIONS (LOOKING AT THE DRAWN CARD & WORD) ==================== */
+      function getQuestionSpec(step) {
+        const w = words[wordIdx] || "";
+        if (step === 0) {
+          return {
+            id: "q1",
+            grid: true,
+            text: "第一眼看着这幅画，\n先冒出什么感觉？",
+            options: [
+              { label: "轻松松快", echo: "这份松快劲，先接住它。" },
+              { label: "安静踏实", echo: "心里稳稳的，很舒服。" },
+              { label: "有点惊讶", echo: "第一眼的反应，往往最真。" },
+              { label: "有点闷或沉", echo: "发紧的地方，往往值得多看一眼。" },
+              { label: "说不清", echo: "说不清，也是一种诚实的答案。" }
+            ]
+          };
         }
-
-        setFrameFlow(true);
-        loadCard(card);
+        if (step === 1) {
+          return {
+            id: "q2",
+            grid: false,
+            text: "如果此刻就在画里，你会站在哪儿？",
+            options: [
+              { label: "我就是画里的主角", echo: "你自然而然把自己放进了画里。" },
+              { label: "在旁边静静看着", echo: "退后半步看，反而更容易看清。" },
+              { label: "刚路过，准备往前走", echo: "你像在路上，准备去下一站。" },
+              { label: "想到另一个人", echo: "心里有个人，这会儿一直在场。" }
+            ]
+          };
+        }
+        if (step === 2) {
+          return {
+            id: "q3",
+            grid: false,
+            text: "把「" + w + "」放进这张画里，你觉得……",
+            options: [
+              { label: "刚好对上了", value: "both", echo: "一画一词，正好拼出此刻的感觉。" },
+              { label: "画比词更戳我", value: "pic", echo: "你是先被画面接住的。" },
+              { label: "「" + w + "」更戳我", value: "word", echo: "是这个词，先敲中了心里的念头。" },
+              { label: "不太搭，先放着", value: "apart", echo: "不硬凑也好，这个词先搁在旁边。" }
+            ]
+          };
+        }
+        if (step === 3) {
+          return {
+            id: "q4",
+            grid: true,
+            text: "这组「画 + 词」，\n最像你最近哪一块？",
+            options: [
+              { label: "自己的状态", echo: "落点正停在你自己的步调上。" },
+              { label: "一段关系", echo: "心里挂着的那段连接，一直在场。" },
+              { label: "工作或学业", echo: "说的是你手头正在扛的事。" },
+              { label: "说不清", echo: "说不清，就先不用急着归类。" }
+            ]
+          };
+        }
+        return {
+          id: "q5",
+          grid: true,
+          text: "如果能轻轻改一下这张画，\n你想……",
+          options: [
+            { label: "稳稳慢慢调", echo: "不急，一点一点来。" },
+            { label: "干脆换个样", echo: "爽快一点，也是给自己松绑。" },
+            { label: "维持原样挺好", echo: "不动也是一种选择，先这样就很好。" },
+            { label: "翻篇重新来", echo: "旧的先放轻，从头再开一页。" }
+          ]
+        };
       }
 
+      function syncMiniPair(imgId, tagId, wordId) {
+        const idStr = String(card).padStart(2, "0");
+        $(imgId).src = cardUrl(card);
+        $(tagId).textContent = "图卡 " + idStr + " 号 × 词卡";
+        $(wordId).textContent = words[wordIdx];
+      }
+
+      function hideEcho() {
+        const bar = $("echoBar");
+        bar.classList.remove("is-visible");
+        bar.textContent = "";
+      }
+
+      function renderQuestion(animateSwitch) {
+        const render = function () {
+          syncMiniPair("qArtImg", "qCardTag", "qWordText");
+          hideEcho();
+          $("qSkip").disabled = false;
+          $("qPrev").hidden = qStep === 0 && !inMoodFollowup;
+
+          const dots = document.querySelectorAll("#qDots .q-dot");
+          for (let i = 0; i < dots.length; i++) {
+            dots[i].classList.toggle("is-current", i === qStep);
+            dots[i].classList.toggle("is-done", i < qStep);
+          }
+          $("qKicker").textContent = (qStep + 1) + " / " + TOTAL_Q;
+
+          const choicesEl = $("choices");
+
+          // Short follow-up right after Q1 if answered
+          if (qStep === 0 && inMoodFollowup) {
+            choicesEl.classList.remove("is-grid");
+            $("prompt").innerText = "多看这两秒，\n刚才的感觉变了吗？";
+            $("qHint").textContent = "刚刚选了「" + answers.q1 + "」，也可以跳过";
+            const followOpts = [
+              { label: "变轻了", echo: "多看两秒，心里松快了一点。" },
+              { label: "没变", echo: "多看一会儿，还是这份「" + answers.q1 + "」。" },
+              { label: "变沉了", echo: "多看一会儿，底下浮出了一层真实的念头。" }
+            ];
+            setChildren(
+              choicesEl,
+              followOpts.map(function (opt) {
+                const b = document.createElement("button");
+                b.type = "button";
+                b.textContent = opt.label;
+                b.onclick = function () { pickAnswer("q1Change", opt, b); };
+                return b;
+              })
+            );
+            return;
+          }
+
+          const spec = getQuestionSpec(qStep);
+          choicesEl.classList.toggle("is-grid", spec.grid);
+          $("prompt").innerText = spec.text;
+          $("qHint").textContent = qStep === 0 ? "不用想对错，按第一反应选就行" : "不想答可以直接跳过";
+
+          setChildren(
+            choicesEl,
+            spec.options.map(function (opt) {
+              const b = document.createElement("button");
+              b.type = "button";
+              b.textContent = opt.label;
+              b.onclick = function () { pickAnswer(spec.id, opt, b); };
+              return b;
+            })
+          );
+        };
+
+        if (animateSwitch && !reduced) {
+          $("questions").classList.add("is-switching");
+          setTimeout(function () {
+            render();
+            $("questions").classList.remove("is-switching");
+          }, 140);
+        } else {
+          render();
+        }
+      }
+
+      function flushPending() {
+        if (!pendingAdvance) return;
+        const fn = pendingAdvance;
+        clearEchoTimers();
+        fn();
+      }
+
+      function pickAnswer(key, opt, clickedBtn) {
+        if (busy) return;
+        busy = true;
+        tone(random(5));
+        $("qSkip").disabled = true;
+        answers[key] = opt.label;
+        if (key === "q3") answers.q3Key = opt.value || null;
+
+        const btns = $("choices").querySelectorAll("button");
+        for (let i = 0; i < btns.length; i++) {
+          btns[i].disabled = true;
+          btns[i].classList.toggle("is-selected", btns[i] === clickedBtn);
+          btns[i].classList.toggle("is-dimmed", btns[i] !== clickedBtn);
+        }
+
+        const bar = $("echoBar");
+        bar.textContent = opt.echo;
+        bar.classList.add("is-visible");
+        $("qHint").textContent = "轻点回应可立刻继续";
+
+        pendingAdvance = function () {
+          busy = false;
+          if (key === "q1") {
+            inMoodFollowup = true;
+            renderQuestion(true);
+            return;
+          }
+          inMoodFollowup = false;
+          if (qStep < TOTAL_Q - 1) {
+            qStep += 1;
+            renderQuestion(true);
+          } else {
+            show(5);
+          }
+        };
+
+        echoTimer = setTimeout(flushPending, 920);
+      }
+
+      $("echoBar").onclick = flushPending;
+      $("qArtBtn").onclick = function () { enlargeFromCurrent(null); };
+      $("cArtBtn").onclick = function () { enlargeFromCurrent(null); };
+
+      $("qPrev").onclick = function () {
+        if (busy) flushPending();
+        clearEchoTimers();
+        busy = false;
+        if (qStep === 0 && inMoodFollowup) {
+          inMoodFollowup = false;
+        } else if (qStep > 0) {
+          qStep -= 1;
+          inMoodFollowup = false;
+        }
+        renderQuestion(true);
+      };
+
+      $("qSkip").onclick = function () {
+        clearEchoTimers();
+        busy = false;
+        if (qStep === 0 && inMoodFollowup) {
+          answers.q1Change = null;
+          inMoodFollowup = false;
+          qStep = 1;
+          renderQuestion(true);
+          return;
+        }
+        const k = "q" + (qStep + 1);
+        answers[k] = null;
+        if (k === "q1") answers.q1Change = null;
+        if (k === "q3") answers.q3Key = null;
+        if (qStep < TOTAL_Q - 1) {
+          qStep += 1;
+          renderQuestion(true);
+        } else {
+          show(5);
+        }
+      };
+
+      /* ==================== 10. STAGE 5: COMPOSE WITH STARTER CHIPS ==================== */
+      function syncComposeUI() {
+        const w = words[wordIdx];
+        const isSentence = composeMode === "sentence";
+        $("sentenceWrap").hidden = !isSentence;
+        $("singleWordWrap").hidden = isSentence;
+        $("starterChips").hidden = !isSentence;
+        $("composeHint").classList.remove("is-shown");
+
+        if (isSentence) {
+          $("composeLabel").textContent = "用「" + w + "」留一句自己的话";
+          $("composeLabel").setAttribute("for", "sentenceInput");
+          $("btnToggleMode").textContent = "造不出来？只留一个词";
+          $("charCount").textContent = $("sentenceInput").value.length + " / 60";
+        } else {
+          $("composeLabel").textContent = "只留一个此刻冒出来的词";
+          $("composeLabel").setAttribute("for", "singleWordInput");
+          $("btnToggleMode").textContent = "还是想写一句话";
+          $("charCount").textContent = $("singleWordInput").value.length + " / 12";
+        }
+      }
+
+      function renderCompose() {
+        const w = words[wordIdx];
+        syncMiniPair("cArtImg", "cCardTag", "cWordText");
+        $("sentenceInput").value = composeMode === "sentence" ? userText : "";
+        $("singleWordInput").value = composeMode === "word" ? userText : "";
+
+        const starters = [
+          "最近最需要「" + w + "」的是",
+          "关于「" + w + "」，我其实想",
+          "别再为了「" + w + "」硬撑着"
+        ];
+        setChildren(
+          $("starterChips"),
+          starters.map(function (tpl) {
+            const b = document.createElement("button");
+            b.type = "button";
+            b.className = "starter-chip";
+            b.textContent = tpl + "……";
+            b.onclick = function () {
+              const inp = $("sentenceInput");
+              inp.value = tpl;
+              $("charCount").textContent = inp.value.length + " / 60";
+              $("composeHint").classList.remove("is-shown");
+              inp.focus();
+            };
+            return b;
+          })
+        );
+        syncComposeUI();
+      }
+
+      $("btnToggleMode").onclick = function () {
+        composeMode = composeMode === "sentence" ? "word" : "sentence";
+        syncComposeUI();
+      };
+
+      $("sentenceInput").addEventListener("input", function () {
+        $("charCount").textContent = this.value.length + " / 60";
+        $("composeHint").classList.remove("is-shown");
+      });
+
+      $("singleWordInput").addEventListener("input", function () {
+        $("charCount").textContent = this.value.length + " / 12";
+        $("composeHint").classList.remove("is-shown");
+      });
+
+      $("cBack").onclick = function () {
+        qStep = TOTAL_Q - 1;
+        inMoodFollowup = false;
+        show(4);
+      };
+
+      /* ==================== 11. CONCRETE REFLECTION ENGINE (NO CHICKEN SOUP, CATCHES CONTRASTS) ==================== */
+      function buildConcreteReading() {
+        const a = answers;
+        const w = words[wordIdx];
+        const txt = userText;
+        const isExitWord = composeMode === "word";
+
+        const p1 = [];
+        let lead = "看着这张 " + String(card).padStart(2, "0") + " 号图";
+        const posMap = {
+          "我就是画里的主角": "你把自己放进了画中主角的位置",
+          "在旁边静静看着": "你习惯站在旁边先静静看一会儿",
+          "刚路过，准备往前走": "你像刚路过这里、准备迈向下一程",
+          "想到另一个人": "脑海里先浮出来的是另一个人"
+        };
+        const areaMap = {
+          "自己的状态": "最像你最近自己的状态",
+          "一段关系": "落点停在一段你在乎的关系里",
+          "工作或学业": "对应的正是手头在扛的工作或学业"
+        };
+
+        if (a.q2 && posMap[a.q2]) lead += "，" + posMap[a.q2];
+        if (a.q4 && areaMap[a.q4]) lead += "，" + areaMap[a.q4];
+        else if (a.q4 === "说不清" && !a.q2) lead += "，一时还对不上哪一件具体的事";
+
+        if (a.q1) {
+          const moodMap = {
+            "轻松松快": {
+              "变轻了": "第一眼是松快的，多看两秒又更轻了一点——眼下心里留着一块挺敞亮的地方。",
+              "没变": "第一眼就松快，多看一会儿也没变，这份踏实感挺实在。",
+              "变沉了": "第一眼觉得松快，多看两秒却沉了一点——轻松背后，大概还藏着一两件想再掂量的事。",
+              "none": "第一眼是松快的，这张画对你来说透着轻松劲。"
+            },
+            "安静踏实": {
+              "变轻了": "第一眼安静踏实，多看两秒又轻快了不少。",
+              "没变": "第一眼安静踏实，多看两秒依然稳稳的——你心里对眼下的事其实挺有数。",
+              "变沉了": "第一眼还挺平静，多看一会儿却沉了点——表面稳着，底下其实有念头在动。",
+              "none": "第一眼是安静踏实的，心里有底的人才会这样。"
+            },
+            "有点惊讶": {
+              "变轻了": "第一眼有点惊讶，多看两秒反而松开了——事情也许没一开始想的那么紧。",
+              "没变": "第一眼惊讶，多看两秒也没退，好像戳中了一处平时没细看的地方。",
+              "变沉了": "第一眼有点惊讶，多看一会儿沉了下来，值得留出一点安静时间看看。",
+              "none": "第一眼的惊讶，往往是心里最直接的反应。"
+            },
+            "有点闷或沉": {
+              "变轻了": "第一眼有点闷，但多看两秒那股紧绷轻了一点——它不是一直化不开的。",
+              "没变": "第一眼有点沉，多看两秒还在——让你发紧的那一块，不用急着糊弄过去。",
+              "变沉了": "多看两秒感觉更沉了些，允许自己先停下来喘口气，不用硬撑着装没事。",
+              "none": "第一眼泛起一点闷意，发紧的地方，往往正是此刻值得看看的地方。"
+            },
+            "说不清": {
+              "变轻了": "刚看见时说不清，多看两秒却轻了一点——很多念头停下来看才会浮出轮廓。",
+              "没变": "多看两秒还是说不清，没关系，还没到非要下定论的时候。",
+              "变沉了": "一开始说不清，多看两秒心里沉了点，正好借这个停顿看清真正介意的是什么。",
+              "none": "第一眼说不清，本来就很真实，先不用急着贴标签。"
+            }
+          };
+          const mKey = a.q1Change && moodMap[a.q1] && moodMap[a.q1][a.q1Change] ? a.q1Change : "none";
+          p1.push(lead + "；" + (moodMap[a.q1] ? moodMap[a.q1][mKey] : "第一眼感觉是" + a.q1 + "。"));
+        } else if (lead.indexOf("，") !== -1) {
+          p1.push(lead + "。");
+        }
+
+        const p2 = [];
+        const usedWord = txt && txt.indexOf(w) !== -1;
+        if (a.q3Key === "apart") {
+          if (usedWord) {
+            p2.push("前面你觉得「" + w + "」和这画不太搭、先放着，最后写下来却还是绕回了「" + txt + "」——这个词可能一直在你心里打转。");
+          } else {
+            p2.push("前面你把「" + w + "」先搁在旁边，不硬凑也好，画面本身已经替你把感受递出来了。");
+          }
+        } else if (a.q3Key === "word") {
+          p2.push("「" + w + "」比画面更早戳中你，最近脑子里反复转的大多就是这一层念头。");
+        } else if (a.q3Key === "pic") {
+          p2.push("你是先被画面里的气氛接住，再借「" + w + "」给这份感受落了个名字。");
+        } else if (a.q3Key === "both") {
+          p2.push("「" + w + "」放进这张画里刚好对上了拍子，像一下替你拼出了此刻的心情。");
+        }
+
+        if (a.q5) {
+          const paceMap = {
+            "稳稳慢慢调": "想改这张画时你选了「稳稳慢慢调」，按自己的步子一点点来，不用一下子全推翻。",
+            "干脆换个样": "你选了「干脆换个样」，心里其实不太想在原地继续耗着了。",
+            "维持原样挺好": "你选了「维持原样挺好」——不动也是一种选择，现在这样本来就挺稳。",
+            "翻篇重新来": "你想「翻篇重新来」，旧的框架大概已经装不下此刻想走的路了。"
+          };
+          if (paceMap[a.q5]) p2.push(paceMap[a.q5]);
+        }
+
+        if (deepLine1 || deepLine2) {
+          const extras = [];
+          if (deepLine1) extras.push("你给这幅画配的第一句话是「" + deepLine1 + "」");
+          if (deepLine2) extras.push("下一秒「" + deepLine2 + "」");
+          p2.push(extras.join("，") + "——这两处加起来，就是你此刻心里最直白的走向。");
+        }
+
+        const p3 = isExitWord
+          ? "最后你只留下了「" + txt + "」。不用急着想透全部，这几天遇到拿不准的小事，先朝「" + txt + "」这边选一次就够了。"
+          : "你最后留给自己的是「" + txt + "」。把这句当成这一阵的尺子——接下来做选择前，拿它照一下就清楚了。";
+
+        const out = [];
+        if (p1.length) out.push(p1.join(""));
+        if (p2.length) out.push(p2.join(""));
+        out.push(p3);
+        return out;
+      }
+
+      /* ==================== 12. 1080x1920 CANVAS SHARE POSTER EXPORT ==================== */
+      function drawRoundedRect(ctx, x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.lineTo(x + w - r, y);
+        ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+        ctx.lineTo(x + w, y + h - r);
+        ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+        ctx.lineTo(x + r, y + h);
+        ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+        ctx.lineTo(x, y + r);
+        ctx.quadraticCurveTo(x, y, x + r, y);
+        ctx.closePath();
+      }
+
+      function wrapChineseText(ctx, text, maxW) {
+        const chars = Array.from(text || "");
+        const noStart = "，。；：！？、）」』”’—…,.!?;:)";
+        const lines = [];
+        let line = "";
+        for (let i = 0; i < chars.length; i++) {
+          const ch = chars[i];
+          if (ch === "\n") {
+            if (line) lines.push(line);
+            line = "";
+            continue;
+          }
+          const test = line + ch;
+          if (ctx.measureText(test).width > maxW && line) {
+            if (noStart.indexOf(ch) !== -1) {
+              // Keep closing/pause punctuation attached to previous line
+              lines.push(test);
+              line = "";
+            } else {
+              lines.push(line);
+              line = ch;
+            }
+          } else {
+            line = test;
+          }
+        }
+        if (line) lines.push(line);
+        return lines;
+      }
+
+      function drawSpacedText(ctx, text, x, y, spacing, align) {
+        const chars = Array.from(text);
+        const widths = chars.map(function (c) { return ctx.measureText(c).width; });
+        const total = widths.reduce(function (s, v) { return s + v; }, 0) + spacing * Math.max(0, chars.length - 1);
+        let cx = x;
+        if (align === "center") cx = x - total / 2;
+        else if (align === "right") cx = x - total;
+        ctx.save();
+        ctx.textAlign = "left";
+        for (let i = 0; i < chars.length; i++) {
+          ctx.fillText(chars[i], cx, y);
+          cx += widths[i] + spacing;
+        }
+        ctx.restore();
+      }
+
+      function loadImageEl(src) {
+        return new Promise(function (resolve, reject) {
+          const im = new Image();
+          im.onload = function () { resolve(im); };
+          im.onerror = reject;
+          im.src = src;
+        });
+      }
+
+      async function renderPoster(paragraphs) {
+        const W = 1080;
+        const H = 1920;
+        const cv = document.createElement("canvas");
+        cv.width = W;
+        cv.height = H;
+        const ctx = cv.getContext("2d");
+        const serif = '"Songti SC","STSong","Noto Serif CJK SC",SimSun,serif';
+        const sans = '-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif';
+
+        // 1. Deep emerald-teal obsidian gradient backdrop
+        const bg = ctx.createRadialGradient(W * 0.5, H * 0.34, 80, W * 0.5, H * 0.5, H * 0.72);
+        bg.addColorStop(0, "#193c3e");
+        bg.addColorStop(0.42, "#0c2228");
+        bg.addColorStop(1, "#050f14");
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, W, H);
+
+        // Delicate star dust
+        let seed = 821;
+        const rand = function () { return (seed = (seed * 16807) % 2147483647) / 2147483647; };
+        for (let i = 0; i < 90; i++) {
+          ctx.fillStyle = "rgba(250,224,168," + (0.1 + rand() * 0.38).toFixed(2) + ")";
+          ctx.beginPath();
+          ctx.arc(rand() * W, rand() * H, 0.8 + rand() * 1.8, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Double hairline gold frame
+        ctx.strokeStyle = "rgba(222, 196, 142, 0.36)";
+        ctx.lineWidth = 2;
+        drawRoundedRect(ctx, 42, 42, W - 84, H - 84, 28);
+        ctx.stroke();
+
+        ctx.strokeStyle = "rgba(222, 196, 142, 0.16)";
+        ctx.lineWidth = 1;
+        drawRoundedRect(ctx, 56, 56, W - 112, H - 112, 20);
+        ctx.stroke();
+
+        // 2. Top brand header: transparent gold flame mark + 玉瑶司 · 心象卡
+        ctx.fillStyle = "#f4e6c6";
+        ctx.font = "500 32px " + serif;
+        ctx.textBaseline = "middle";
+        drawSpacedText(ctx, "玉瑶司 · 心象卡", W / 2, 114, 9, "center");
+
+        const divGrad = ctx.createLinearGradient(180, 0, W - 180, 0);
+        divGrad.addColorStop(0, "rgba(218,192,138,0)");
+        divGrad.addColorStop(0.5, "rgba(218,192,138,0.5)");
+        divGrad.addColorStop(1, "rgba(218,192,138,0)");
+        ctx.strokeStyle = divGrad;
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(180, 150);
+        ctx.lineTo(W - 180, 150);
+        ctx.stroke();
+
+        // 3. EXACT 3:4 Oriental watercolor painting (ZERO crop!) + word plaque
+        const artImg = await loadImageEl(cardUrl(card));
+        const wordText = words[wordIdx];
+        const wordFirst = answers.q3Key === "word";
+
+        const artW = 600;
+        const artH = 800; // exact 3:4 ratio!
+        const artX = (W - artW) / 2;
+        const artY = wordFirst ? 248 : 186;
+
+        ctx.save();
+        ctx.shadowColor = "rgba(104, 154, 120, 0.28)";
+        ctx.shadowBlur = 40;
+        drawRoundedRect(ctx, artX, artY, artW, artH, 20);
+        ctx.fillStyle = "#0b1a1e";
+        ctx.fill();
+        ctx.restore();
+
+        ctx.save();
+        drawRoundedRect(ctx, artX, artY, artW, artH, 20);
+        ctx.clip();
+        ctx.drawImage(artImg, artX, artY, artW, artH);
+        ctx.restore();
+
+        ctx.strokeStyle = "rgba(226, 198, 144, 0.62)";
+        ctx.lineWidth = 2;
+        drawRoundedRect(ctx, artX, artY, artW, artH, 20);
+        ctx.stroke();
+
+        // Word plaque (positioned cleanly below the printed card number so zero overlap!)
+        const plaqueY = wordFirst ? 196 : artY + artH + 22;
+        ctx.save();
+        ctx.font = "500 36px " + serif;
+        const wChars = Array.from(wordText);
+        const wSpace = wChars.length >= 4 ? 7 : 12;
+        const rawW = wChars.reduce(function (s, ch) { return s + ctx.measureText(ch).width; }, 0) + wSpace * Math.max(0, wChars.length - 1);
+        const pillW = Math.max(198, rawW + 88);
+        const pillH = 74;
+        const pillX = (W - pillW) / 2;
+        const pillY = plaqueY - pillH / 2;
+
+        const pGrad = ctx.createLinearGradient(pillX, pillY, pillX, pillY + pillH);
+        pGrad.addColorStop(0, "#2f4e3c");
+        pGrad.addColorStop(1, "#162921");
+        drawRoundedRect(ctx, pillX, pillY, pillW, pillH, 37);
+        ctx.fillStyle = pGrad;
+        ctx.shadowColor = "rgba(0,0,0,0.55)";
+        ctx.shadowBlur = 20;
+        ctx.shadowOffsetY = 6;
+        ctx.fill();
+        ctx.shadowColor = "transparent";
+
+        ctx.strokeStyle = "rgba(236, 210, 156, 0.78)";
+        ctx.lineWidth = 1.6;
+        drawRoundedRect(ctx, pillX, pillY, pillW, pillH, 37);
+        ctx.stroke();
+
+        ctx.fillStyle = "#fff3d8";
+        ctx.textBaseline = "middle";
+        drawSpacedText(ctx, wordText, W / 2, plaqueY + 1, wSpace, "center");
+        ctx.restore();
+
+        // 4. User's sentence / exit word (LARGEST typography) + Concrete reflection paragraphs
+        const contentTop = (wordFirst ? artY + artH + 46 : artY + artH + 86);
+        const footerDividerY = 1712;
+        const leftX = 112;
+        const maxW = W - 224;
+        const isExitWord = composeMode === "word";
+
+        let mainFont = 52;
+        let mainLH = 76;
+        let mainLines = [];
+        if (isExitWord) {
+          const cLen = Array.from(userText).length;
+          mainFont = cLen <= 2 ? 78 : cLen <= 4 ? 64 : 52;
+          mainLH = Math.round(mainFont * 1.25);
+          mainLines = ["「 " + userText + " 」"];
+        } else {
+          const cLen = Array.from(userText).length;
+          mainFont = cLen <= 14 ? 48 : cLen <= 28 ? 42 : 38;
+          mainLH = Math.round(mainFont * 1.46);
+          ctx.font = "500 " + mainFont + "px " + serif;
+          mainLines = wrapChineseText(ctx, userText, maxW - 26);
+        }
+
+        const availH = footerDividerY - contentTop;
+        const mainH = mainLines.length * mainLH;
+        let bodySize = 25;
+        let bodyLH = 40;
+        let paraGap = 16;
+        let wrapped = [];
+        let totalH = 0;
+
+        for (const trySize of [25, 23, 21, 19]) {
+          bodySize = trySize;
+          bodyLH = Math.round(trySize * 1.56);
+          paraGap = trySize >= 23 ? 16 : 12;
+          ctx.font = "400 " + bodySize + "px " + sans;
+          wrapped = paragraphs.map(function (p) { return wrapChineseText(ctx, p, maxW); });
+          const linesTotal = wrapped.reduce(function (s, a) { return s + a.length; }, 0);
+          totalH = mainH + 30 + linesTotal * bodyLH + Math.max(0, wrapped.length - 1) * paraGap;
+          if (totalH <= availH - 18) break;
+        }
+
+        let cy = contentTop + Math.max(8, (availH - totalH) / 2);
+
+        // Draw exit word / sentence
+        ctx.save();
+        ctx.font = "500 " + mainFont + "px " + serif;
+        ctx.fillStyle = "#fff2d6";
+        ctx.textBaseline = "middle";
+        if (isExitWord) {
+          drawSpacedText(ctx, mainLines[0], W / 2, cy + mainLH / 2, 6, "center");
+        } else {
+          ctx.strokeStyle = "rgba(116, 166, 128, 0.85)";
+          ctx.lineWidth = 4;
+          ctx.beginPath();
+          ctx.moveTo(leftX, cy + mainLH * 0.22);
+          ctx.lineTo(leftX, cy + mainH - mainLH * 0.22);
+          ctx.stroke();
+
+          ctx.textAlign = "left";
+          for (let i = 0; i < mainLines.length; i++) {
+            ctx.fillText(mainLines[i], leftX + 24, cy + i * mainLH + mainLH / 2);
+          }
+        }
+        ctx.restore();
+        cy += mainH + 30;
+
+        // Draw reflection paragraphs
+        for (let pIdx = 0; pIdx < wrapped.length; pIdx++) {
+          const lines = wrapped[pIdx];
+          const isClosing = pIdx === wrapped.length - 1;
+          ctx.save();
+          ctx.font = (isClosing ? "400 " : "400 ") + bodySize + "px " + (isClosing ? serif : sans);
+          ctx.fillStyle = isClosing ? "#f4ecd8" : "#c7d4c6";
+          ctx.textAlign = "left";
+          ctx.textBaseline = "middle";
+          for (let l = 0; l < lines.length; l++) {
+            ctx.fillText(lines[l], leftX, cy + l * bodyLH + bodyLH / 2);
+          }
+          ctx.restore();
+          cy += lines.length * bodyLH + paraGap;
+        }
+
+        // 5. Footer chain hook (with card number for comment-section relay!) + optional flame seal + disclaimer
+        ctx.strokeStyle = "rgba(218, 192, 138, 0.28)";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(112, footerDividerY);
+        ctx.lineTo(W - 112, footerDividerY);
+        ctx.stroke();
+
+        const idStr = String(card).padStart(2, "0");
+        const chain = "我抽到了 " + idStr + "号 ×『" + wordText + "』，你呢？";
+        ctx.fillStyle = "#e6d2a4";
+        ctx.font = "400 26px " + serif;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(chain, W / 2, footerDividerY + 46);
+
+        ctx.fillStyle = "rgba(196, 214, 204, 0.72)";
+        ctx.font = "400 19px " + sans;
+        ctx.fillText("评论区报出你的图号和词  ·  玉瑶司 · 心象卡", W / 2, footerDividerY + 90);
+
+        ctx.fillStyle = "rgba(166, 184, 174, 0.56)";
+        ctx.font = "400 18px " + sans;
+        ctx.fillText("娱乐向自我探索，不是占卜，也不是心理治疗。", W / 2, footerDividerY + 128);
+
+        if (bakedMarkDataUri) {
+          try {
+            const markImg = await loadImageEl(bakedMarkDataUri);
+            ctx.save();
+            ctx.globalAlpha = 0.84;
+            ctx.drawImage(markImg, W - 134, footerDividerY + 34, 62, 62);
+            ctx.restore();
+          } catch (e) {}
+        }
+
+        const dataUrl = cv.toDataURL("image/png");
+        const blob = await new Promise(function (resolve) {
+          if (cv.toBlob) cv.toBlob(resolve, "image/png");
+          else resolve(null);
+        });
+        return { dataUrl: dataUrl, blob: blob };
+      }
+
+      async function generateAndShowResult(isRefresh) {
+        const paragraphs = buildConcreteReading();
+        const idStr = String(card).padStart(2, "0");
+        const wordText = words[wordIdx];
+
+        $("readingPairTag").textContent = idStr + "号 × " + wordText;
+        $("chainTip").textContent = "评论区接龙：我抽到了 " + idStr + "号 ×『" + wordText + "』，你呢？";
+
+        const qData = quotes[card - 1] || ["", ""];
+        $("quoteText").textContent = qData[0] || "";
+        $("quoteSource").textContent = qData[1] || "";
+
+        setChildren(
+          $("readingBody"),
+          paragraphs.map(function (txt, idx) {
+            const p = document.createElement("p");
+            if (idx === paragraphs.length - 1) p.className = "is-closing";
+            p.textContent = txt;
+            return p;
+          })
+        );
+
+        const built = await renderPoster(paragraphs);
+        poster = built;
+        $("posterImg").src = built.dataUrl;
+
+        if (!isRefresh) {
+          lastCard = card;
+          bumpDailyCount();
+          show(6);
+        } else {
+          showToast("海报已更新");
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+      }
+
+      $("btnGenerate").onclick = async function () {
+        if (busy) return;
+        const inp = composeMode === "sentence" ? $("sentenceInput") : $("singleWordInput");
+        const cleaned = inp.value.trim();
+        if (!cleaned) {
+          $("composeHint").textContent = composeMode === "sentence" ? "先留一句话，也可以点左下角只留一个词" : "写一个此刻冒出来的词就行";
+          $("composeHint").classList.add("is-shown");
+          inp.focus();
+          return;
+        }
+        userText = cleaned;
+        busy = true;
+        $("btnGenerate").disabled = true;
+        $("btnGenerate").textContent = "生成中…";
+        try {
+          await generateAndShowResult(false);
+        } catch (err) {
+          console.error(err);
+          showToast("海报生成出了点小状况，请再点一次");
+        } finally {
+          busy = false;
+          $("btnGenerate").disabled = false;
+          $("btnGenerate").textContent = "生成心象海报";
+        }
+      };
+
+      $("btnUpdateDeep").onclick = async function () {
+        if (busy) return;
+        deepLine1 = $("deepLine1").value.trim();
+        deepLine2 = $("deepLine2").value.trim();
+        if (!deepLine1 && !deepLine2) {
+          showToast("先填一句想法再更新海报");
+          return;
+        }
+        busy = true;
+        $("btnUpdateDeep").disabled = true;
+        try {
+          await generateAndShowResult(true);
+        } catch (err) {
+          showToast("更新失败，请重试");
+        } finally {
+          busy = false;
+          $("btnUpdateDeep").disabled = false;
+        }
+      };
+
+      $("btnSave").onclick = function () {
+        if (!poster || !poster.dataUrl) return;
+        const filename = "玉瑶司心象卡-" + String(card).padStart(2, "0") + "号-" + words[wordIdx] + ".png";
+        try {
+          const link = document.createElement("a");
+          if (poster.blob && window.URL && URL.createObjectURL) {
+            const u = URL.createObjectURL(poster.blob);
+            link.href = u;
+            link.download = filename;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            setTimeout(function () { URL.revokeObjectURL(u); }, 4000);
+          } else {
+            link.href = poster.dataUrl;
+            link.download = filename;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+          }
+          showToast("已触发保存；如未自动下载，请长按海报保存到相册");
+        } catch (e) {
+          showToast("请长按上方海报保存到相册");
+        }
+      };
+
+      $("btnRedraw").onclick = function () {
+        resetRound();
+        current = null;
+        seenCards.clear();
+        card = 0;
+        mix();
+        show(0);
+      };
+
+      // Collapsible accordions on Result Page
+      $("quoteToggle").onclick = function () {
+        const box = $("quoteAccordion");
+        const open = box.classList.toggle("is-open");
+        this.setAttribute("aria-expanded", String(open));
+      };
+      $("deepToggle").onclick = function () {
+        const box = $("deepAccordion");
+        const open = box.classList.toggle("is-open");
+        this.setAttribute("aria-expanded", String(open));
+      };
+
+      /* ==================== 13. PHASE CONTROLLER ==================== */
       function show(p, opts) {
         opts = opts || {};
         phase = p;
-        saveSession();
+        const isFlow = p >= 4;
+        main.classList.toggle("flow", isFlow);
 
-        if (p === 4) {
-          renderResult();
+        $("questions").hidden = p !== 4;
+        $("compose").hidden = p !== 5;
+        $("result").hidden = p !== 6;
+
+        if (isFlow) {
+          window.scrollTo(0, 0);
+          requestAnimationFrame(function () { landscape(false); });
+          if (p === 4) renderQuestion(false);
+          if (p === 5) renderCompose();
           return;
         }
 
-        setFrameFlow(false);
         clearHoverFocus();
         fan.classList.remove("is-drawing", "is-anim");
         for (let i = 0; i < poolSlots.length; i++) {
@@ -2611,35 +3701,41 @@
           recall.onclick = null;
           zoomSlot.innerHTML = "";
           solo.innerHTML = "";
+          updateTodayPill();
           if (!deck.length) mix();
           buildCardPool();
           renderFan(0, false);
           setTimeout(function () { triggerCardSheen(poolSlots[poolHalf]); }, 220);
+        } else {
+          $("todayPill").hidden = true;
         }
 
-        $("title").textContent = ["OH 心象卡", "你的图卡", "抽取词卡", "你的词卡"][p];
+        $("title").textContent = ["心象卡", "你的图卡", "抽取词卡", "你的词卡"][p];
         $("sub").textContent = [
-          "左右滑动选牌，或直接点选一张",
+          "心里想着最近的一件事，滑牌抽一张",
           "轻触画面可放大细看，也可点击「换一张」",
-          "静下心来，凭直觉抽一个词",
-          "图与词已就位，点下方查看心象"
+          "静下心来，转动罗盘抽一个词",
+          "图与词已就位，开始五问轻探索"
         ][p];
-        go.textContent = ["确认抽卡", "下一步 · 抽词卡", "抽取词卡", "查看结果"][p];
+        go.textContent = ["确认抽卡", "下一步 · 抽词卡", "抽取词卡", "开始五问"][p];
 
-        document.querySelectorAll(".step b").forEach(function (b, i) {
-          b.classList.toggle("on", i === Math.floor(p / 2));
-        });
+        const stepEls = document.querySelectorAll(".step b");
+        const stepMap = [0, 0, 1, 1];
+        for (let i = 0; i < stepEls.length; i++) {
+          stepEls[i].classList.toggle("on", i === stepMap[p]);
+        }
 
         if (p === 1) {
           mount3DFlip(card, Boolean(opts.instantFlip));
         } else if (p >= 2) {
-          const isShortWord = p === 3 && words[num - 1].length <= 2;
+          const isShortWord = p === 3 && words[wordIdx].length <= 2;
           solo.innerHTML =
             '<div class="orbit' + (p === 3 ? " is-landed" : "") + (isShortWord ? " is-short" : "") + '">' +
             `<svg viewBox="0 0 220 220">${rings(110, 110, 102)}</svg>` +
-            '<strong aria-live="polite">' + (p === 2 ? "?" : words[num - 1]) + "</strong></div>";
+            '<strong aria-live="polite">' + (p === 2 ? "?" : words[wordIdx]) + "</strong></div>";
           loadCard(card);
         }
+        requestAnimationFrame(function () { landscape(false); });
       }
 
       function advance(explicitCardEl) {
@@ -2650,7 +3746,7 @@
           busy = true;
           card = deck[index];
           seenCards.add(card);
-          loadCard(card); // Off-thread JPEG load + decode during 0.36s flight!
+          loadCard(card);
 
           if (reduced) {
             busy = false;
@@ -2679,10 +3775,10 @@
         }
 
         if (phase === 1) { show(2); return; }
-        if (phase === 3) { show(4); return; }
+        if (phase === 3) { qStep = 0; inMoodFollowup = false; show(4); return; }
 
-        // phase === 2 -> rolling compass word draw
-        num = random(words.length) + 1;
+        // phase === 2 -> rolling compass draw
+        wordIdx = random(words.length);
         busy = true;
         go.disabled = true;
         go.textContent = "抽取中…";
@@ -2690,7 +3786,7 @@
         const out = solo.querySelector("strong");
         out.setAttribute("aria-live", "off");
 
-        const totalSteps = isLowTier ? 30 : 44;
+        const totalSteps = isLowTier ? 28 : 42;
         let step = 0;
         const begin = performance.now();
         let elapsed = 0;
@@ -2709,10 +3805,10 @@
           let next;
           do {
             next = words[random(words.length)];
-          } while (next === out.textContent || (step === totalSteps - 1 && next === words[num - 1]));
+          } while (next === out.textContent || (step === totalSteps - 1 && next === words[wordIdx]));
           out.textContent = next;
           if (step % 8 === 0) tone((step / 2) % 5);
-          elapsed += (32 + Math.pow(Math.floor(step / 2) + 1, 2) * (isLowTier ? 0.55 : 0.28)) / 2;
+          elapsed += (32 + Math.pow(Math.floor(step / 2) + 1, 2) * (isLowTier ? 0.56 : 0.28)) / 2;
           step++;
           setTimeout(tick, Math.max(0, begin + elapsed - performance.now()));
         }
@@ -2721,26 +3817,13 @@
 
       go.onclick = function () { advance(null); };
 
-      $("again").onclick = function () {
-        answers = [null, null, null];
-        current = null;
-        seenCards.clear();
-        card = 0;
-        num = 0;
-        mix();
-        $("photo").innerHTML = "";
-        recall.innerHTML = "";
-        solo.innerHTML = "";
-        try { sessionStorage.removeItem(STORAGE_KEY); } catch (e) {}
-        ask(0, false);
-      };
-
-      /* ==================== 12. BOOT ==================== */
+      /* ==================== 14. BOOT ==================== */
       mix();
       buildCardPool();
       landscape(true);
+      show(0);
 
-      bakeCardBackBitmap(function (src) {
+      bakeBrandAndBack(function (src) {
         for (let i = 0; i < poolSlots.length; i++) {
           const img = poolSlots[i].querySelector(".card-back-img");
           if (img) img.src = src;
@@ -2748,20 +3831,6 @@
         const flipBackImg = solo.querySelector(".flip-face--back .card-back-img");
         if (flipBackImg) flipBackImg.src = src;
       });
-
-      let saved = null;
-      try { saved = JSON.parse(sessionStorage.getItem(STORAGE_KEY)); } catch (e) {}
-
-      if (saved && typeof saved.phase === "number" && saved.phase >= 0) {
-        if (Array.isArray(saved.answers) && saved.answers.length === 3) answers = saved.answers;
-        card = saved.card || 0;
-        num = saved.num || 0;
-        if (card) seenCards.add(card);
-        show(saved.phase, { instantFlip: true });
-      } else {
-        if (saved && Array.isArray(saved.answers) && saved.answers.length === 3) answers = saved.answers;
-        ask(0, false);
-      }
 
       let resizeTimer = null;
       window.addEventListener("resize", function () {
