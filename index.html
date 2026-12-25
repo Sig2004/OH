@@ -1294,6 +1294,86 @@
       background: linear-gradient(180deg, rgba(18, 48, 46, 0.90), rgba(9, 30, 34, 0.94));
     }
 
+    .poster-wrap.is-rare {
+      border-color: rgba(246, 212, 128, 0.92);
+      box-shadow: 0 0 0 1px rgba(246, 212, 128, 0.45), 0 0 38px rgba(240, 198, 98, 0.36), 0 16px 38px rgba(0, 0, 0, 0.62);
+    }
+
+    .poster-spark {
+      animation: posterPop 420ms var(--ease-apple);
+    }
+
+    @keyframes posterPop {
+      0% { transform: scale(0.95); opacity: 0.7; }
+      65% { transform: scale(1.018); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .secondary-actions {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin: 0 auto 14px;
+      width: 100%;
+      max-width: 340px;
+    }
+
+    .egg-reroll-btn {
+      flex: 0 0 auto;
+      min-height: 44px;
+      padding: 0 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(226, 198, 144, 0.56);
+      background: rgba(18, 48, 46, 0.84);
+      color: #fae6bc;
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      letter-spacing: 0.03em;
+      white-space: nowrap;
+      transition: background-color 160ms ease, opacity 160ms ease;
+    }
+
+    .egg-reroll-btn:disabled {
+      opacity: 0.48;
+      cursor: default;
+    }
+
+    .rare-pill-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: linear-gradient(120deg, rgba(228, 184, 92, 0.28), rgba(168, 126, 48, 0.22));
+      border: 1px solid rgba(246, 214, 134, 0.72);
+      color: #ffe8ad;
+      font-family: var(--font-sans);
+      font-size: 11.5px;
+      letter-spacing: 0.04em;
+    }
+
+    .custom-btn-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .custom-btn-row .btn-primary {
+      min-width: 148px;
+      height: 44px;
+      font-size: 14px;
+      letter-spacing: 0.06em;
+    }
+
+    .custom-btn-row .btn-secondary {
+      min-width: 104px;
+      height: 44px;
+      font-size: 13px;
+    }
+
     .reading-head {
       display: flex;
       align-items: center;
@@ -1776,62 +1856,12 @@
       </div>
     </section>
 
-    <!-- ==================== STAGE 5: 造句 / 只留一个词 ==================== -->
-    <section hidden class="flow-panel" id="compose" aria-label="留下一句话">
-      <div class="mini-pair">
-        <button type="button" class="mini-art-btn" id="cArtBtn" aria-label="放大查看图卡">
-          <img id="cArtImg" src="" alt="本轮图卡" />
-        </button>
-        <div class="mini-meta">
-          <span class="mini-meta__tag" id="cCardTag">本次图卡与词卡</span>
-          <span class="mini-meta__word" id="cWordText"></span>
-          <span class="mini-meta__hint">想到什么写什么，不必写得漂亮</span>
-        </div>
-      </div>
+    <!-- ==================== STAGE 5 (hidden fallback container; kept unused in zero-typing main flow) ==================== -->
+    <section hidden class="flow-panel" id="compose" aria-label="留下一句话"></section>
 
-      <div class="compose-box">
-        <label class="compose-label" id="composeLabel" for="sentenceInput"></label>
-
-        <div class="starter-chips" id="starterChips" aria-label="句式灵感"></div>
-
-        <div id="sentenceWrap">
-          <textarea
-            id="sentenceInput"
-            class="compose-textarea"
-            maxlength="60"
-            placeholder="例如：最近一直绕着这个词打转，其实我想……"
-          ></textarea>
-        </div>
-
-        <div id="singleWordWrap" hidden>
-          <input
-            id="singleWordInput"
-            class="compose-input"
-            type="text"
-            maxlength="12"
-            placeholder="写下此刻冒出来的那个词"
-          />
-        </div>
-
-        <div class="compose-meta-row">
-          <button type="button" class="compose-toggle" id="btnToggleMode">造不出来？只留一个词</button>
-          <span id="charCount">0 / 60</span>
-        </div>
-        <p class="compose-hint" id="composeHint" role="alert"></p>
-      </div>
-
-      <div class="compose-cta-row">
-        <button type="button" class="btn-secondary" id="cBack">回上一问</button>
-        <button type="button" class="btn-primary" id="btnGenerate">生成心象海报</button>
-      </div>
-      <div class="skip-compose-wrap">
-        <button type="button" class="skip-compose-btn" id="btnSkipCompose">暂时不想写字，直接出海报 →</button>
-      </div>
-    </section>
-
-    <!-- ==================== STAGE 6: 结果页 + 1080x1920 分享海报 ==================== -->
+    <!-- ==================== STAGE 6: 结果页 + 1080x1920 随机彩蛋分享海报 ==================== -->
     <section hidden class="flow-panel" id="result" aria-label="心象结果与海报">
-      <div class="poster-wrap">
+      <div class="poster-wrap" id="posterWrap">
         <img id="posterImg" src="" alt="心象卡分享海报" />
       </div>
 
@@ -1840,7 +1870,10 @@
         <button type="button" class="btn-secondary" id="btnRedraw">再抽一张</button>
       </div>
 
-      <button type="button" class="chain-btn" id="btnCopyChain"></button>
+      <div class="secondary-actions">
+        <button type="button" class="egg-reroll-btn" id="btnRerollEgg">换一句彩蛋 (2)</button>
+        <button type="button" class="chain-btn" id="btnCopyChain" style="margin:0;flex:1;min-width:0;"></button>
+      </div>
 
       <article class="result-card result-card--reflection">
         <div class="reading-head">
@@ -1850,6 +1883,44 @@
         <div class="summary-strip" id="summaryStrip"></div>
         <div id="readingBody"></div>
       </article>
+
+      <!-- Optional collapsible: Write your own line onto the poster -->
+      <div class="accordion-card" id="customAccordion">
+        <button type="button" class="accordion-trigger" id="customToggle" aria-expanded="false">
+          <span>想换成自己的话？印到海报上（选填）</span>
+          <span class="chev">▾</span>
+        </button>
+        <div class="accordion-body">
+          <p style="font-family:var(--font-sans);font-size:12.5px;color:var(--ivory-muted);margin:10px 0 8px;">写一句自己的话或只留一个词，会直接替换海报主句。</p>
+          <div class="starter-chips" id="starterChips" aria-label="句式灵感"></div>
+          <div id="sentenceWrap">
+            <textarea
+              id="sentenceInput"
+              class="compose-textarea"
+              maxlength="60"
+              placeholder="例如：先把自己照顾顺，别的明天再说"
+            ></textarea>
+          </div>
+          <div id="singleWordWrap" hidden>
+            <input
+              id="singleWordInput"
+              class="compose-input"
+              type="text"
+              maxlength="12"
+              placeholder="写下此刻冒出来的那个词"
+            />
+          </div>
+          <div class="compose-meta-row">
+            <button type="button" class="compose-toggle" id="btnToggleMode">只想留一个词</button>
+            <span id="charCount">0 / 60</span>
+          </div>
+          <p class="compose-hint" id="composeHint" role="alert"></p>
+          <div class="custom-btn-row">
+            <button type="button" class="btn-secondary" id="btnRestoreEgg">恢复彩蛋签</button>
+            <button type="button" class="btn-primary" id="btnApplyCustom">印到海报上</button>
+          </div>
+        </div>
+      </div>
 
       <!-- Optional collapsible: Cultural quote resonance (no fortune-telling framing) -->
       <div class="accordion-card" id="quoteAccordion">
@@ -1901,8 +1972,8 @@
         <h2>玩法说明</h2>
         <p>壹　心里想着最近的一件事，滑牌或洗牌后点选一张图卡；若不合眼缘，可随时点「换一张」，轻触图面可放大细看。</p>
         <p>贰　转动罗盘，从 60 个生活向词卡中独立随机抽出一词。</p>
-        <p>叁　对着这幅画和这个词答 3 道轻问题（每问都可跳过），再留一句话或直接出海报。</p>
-        <p>肆　生成高清分享海报，所有内容仅在你本地手机计算，不上传、不收集个人信息。</p>
+        <p>叁　对着这幅画和这个词轻点 3 道直觉题（也可跳过），直接拆开专属海报与随机彩蛋签。</p>
+        <p>肆　约 12% 概率触发「稀有 · 拾光」隐藏签；不满意可点「换一句彩蛋」，也能在下方印上自己的话。</p>
         <button class="btn-primary" type="button" id="closeGuide">知道了</button>
       </div>
     </div>
@@ -1923,9 +1994,14 @@
       const isLowTier = reduced || hwCores <= 4 || devMem <= 3;
       if (isLowTier) document.body.classList.add("low-tier");
 
-      const DATA = window.YYS_XINXIANG_DATA || { logoDataUri: "", quotes: [], words: [] };
+      const DATA = window.YYS_XINXIANG_DATA || { logoDataUri: "", quotes: [], words: [], cardTags: {}, wordBuckets: {}, easterEggs: null };
       const quotes = DATA.quotes || [];
       const words = DATA.words && DATA.words.length ? DATA.words : ["停顿", "边界", "放下", "勇气", "光", "自己"];
+      const cardTags = DATA.cardTags || {};
+      const wordBuckets = DATA.wordBuckets || {};
+      const easterEggs = DATA.easterEggs || { openers: {}, bucketLines: {}, contrastLines: [], actions: [], rareEggs: [] };
+      const RARE_RATE = 0.12;
+      const MAX_EGG_REROLLS = 2;
       const DECK_COUNT = 88;
       const TOTAL_Q = 3;
 
@@ -2185,23 +2261,121 @@
         }
       }
 
-      /* ==================== 3. AUDIO, RANDOM & LIGHT DAILY COUNTER ==================== */
+      /* ==================== 3. PROCEDURAL WEB AUDIO SFX ENGINE (ZERO MP3 BLOAT!) ==================== */
       let audio = null;
+      let noiseBuf = null;
       let muted = true;
 
-      function tone(i) {
+      function ensureNoise() {
+        if (!audio) return null;
+        if (noiseBuf) return noiseBuf;
+        const len = Math.floor(audio.sampleRate * 0.45);
+        noiseBuf = audio.createBuffer(1, len, audio.sampleRate);
+        const ch = noiseBuf.getChannelData(0);
+        for (let i = 0; i < len; i++) ch[i] = Math.random() * 2 - 1;
+        return noiseBuf;
+      }
+
+      function playOsc(freq, endFreq, dur, gainPeak, type, delay) {
         if (muted || !audio) return;
         try {
-          const t = audio.currentTime;
+          const t = audio.currentTime + (delay || 0);
           const o = audio.createOscillator();
           const v = audio.createGain();
-          o.frequency.value = [523, 659, 784, 988, 1046][(((i || 0) % 5) + 5) % 5];
-          v.gain.setValueAtTime(0.05, t);
-          v.gain.exponentialRampToValueAtTime(0.0001, t + 1.15);
+          o.type = type || "sine";
+          o.frequency.setValueAtTime(freq, t);
+          if (endFreq && endFreq !== freq) o.frequency.exponentialRampToValueAtTime(endFreq, t + dur);
+          v.gain.setValueAtTime(0.0001, t);
+          v.gain.linearRampToValueAtTime(gainPeak, t + 0.012);
+          v.gain.exponentialRampToValueAtTime(0.0001, t + dur);
           o.connect(v).connect(audio.destination);
-          o.start();
-          o.stop(t + 1.25);
+          o.start(t);
+          o.stop(t + dur + 0.03);
         } catch (e) {}
+      }
+
+      function playNoise(freq, qVal, dur, gainPeak, delay) {
+        if (muted || !audio) return;
+        try {
+          const nb = ensureNoise();
+          if (!nb) return;
+          const t = audio.currentTime + (delay || 0);
+          const src = audio.createBufferSource();
+          src.buffer = nb;
+          const filter = audio.createBiquadFilter();
+          filter.type = "bandpass";
+          filter.frequency.setValueAtTime(freq, t);
+          filter.Q.value = qVal || 2.4;
+          const v = audio.createGain();
+          v.gain.setValueAtTime(0.0001, t);
+          v.gain.linearRampToValueAtTime(gainPeak, t + 0.008);
+          v.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+          src.connect(filter).connect(v).connect(audio.destination);
+          src.start(t, Math.random() * 0.18, dur + 0.02);
+        } catch (e) {}
+      }
+
+      function sfxSlide(stepHint) {
+        const base = 1150 + ((Math.abs(stepHint || 0) % 5) * 140);
+        playNoise(base, 3.2, 0.055, 0.075, 0);
+      }
+
+      function sfxShuffle(totalMs) {
+        if (muted || !audio) return;
+        const sec = Math.max(0.8, (totalMs || 1450) / 1000);
+        const hits = 9;
+        for (let i = 0; i < hits; i++) {
+          const dt = (sec * 0.72) * (i / hits) + Math.random() * 0.025;
+          playNoise(980 + i * 110 + Math.random() * 200, 2.2, 0.065, 0.068, dt);
+        }
+        playOsc(784, 784, 0.55, 0.042, "triangle", sec * 0.80);
+        playOsc(1175, 1175, 0.75, 0.026, "sine", sec * 0.84);
+      }
+
+      function sfxFlip() {
+        playNoise(1500, 1.8, 0.11, 0.08, 0);
+        playOsc(245, 108, 0.14, 0.09, "sine", 0.05);
+        playOsc(587.3, 587.3, 0.42, 0.032, "triangle", 0.08);
+      }
+
+      function sfxCompassTick(ratio) {
+        const f = 1120 - Math.min(1, ratio || 0) * 320;
+        playNoise(f, 5.5, 0.024, 0.048, 0);
+        playOsc(f * 0.78, f * 0.52, 0.032, 0.022, "triangle", 0);
+      }
+
+      function sfxCompassLand() {
+        // Warm pentatonic singing bowl chord (D4-A4-E5)
+        playOsc(293.7, 293.7, 1.45, 0.055, "sine", 0);
+        playOsc(440.0, 440.0, 1.35, 0.038, "sine", 0.03);
+        playOsc(659.3, 659.3, 1.15, 0.024, "triangle", 0.07);
+      }
+
+      function sfxChoice(qIdx) {
+        const freqs = [523.3, 659.3, 784.0];
+        const f = freqs[Math.min(2, Math.max(0, qIdx || 0))];
+        playOsc(f * 1.45, f, 0.04, 0.025, "triangle", 0);
+        playOsc(f, f, 0.46, 0.048, "sine", 0.01);
+      }
+
+      function sfxReveal(isRare) {
+        if (isRare) {
+          // Sparkling golden chime triad + subtle haptic buzz
+          [880, 1108.7, 1318.5, 1760].forEach(function (f, i) {
+            playOsc(f, f, 1.15, 0.042, "sine", i * 0.075);
+            playOsc(f * 2, f * 2, 0.55, 0.012, "triangle", i * 0.075);
+          });
+          if (navigator.vibrate) { try { navigator.vibrate([18, 40, 28]); } catch (e) {} }
+        } else {
+          // Gentle guqin pentatonic sweep
+          [293.7, 329.6, 392.0, 440.0, 587.3].forEach(function (f, i) {
+            playOsc(f, f, 0.85, 0.032, "triangle", i * 0.055);
+          });
+        }
+      }
+
+      function tone(i) {
+        playOsc([523, 659, 784, 988, 1046][(((i || 0) % 5) + 5) % 5], 0, 0.75, 0.04, "sine", 0);
       }
 
       $("sound").onclick = function () {
@@ -2214,7 +2388,7 @@
         $("sound").setAttribute("aria-pressed", String(!muted));
         $("sound").setAttribute("aria-label", muted ? "开启音效" : "关闭音效");
         $("waves").setAttribute("d", muted ? "m16 10 5 5m0-5-5 5" : "M16 8q4 4 0 8m3-11q7 7 0 14");
-        tone(2);
+        if (!muted) sfxChoice(2);
       };
 
       function openModal(el) { el.classList.add("is-open"); }
@@ -2296,8 +2470,11 @@
         q3: null
       };
       let composeMode = "sentence";
-      let skippedCompose = false;
+      let useCustomText = false;
       let userText = "";
+      let currentEgg = null;
+      let eggRerollsLeft = MAX_EGG_REROLLS;
+      let seenEggKeys = new Set();
       let deepLine1 = "";
       let deepLine2 = "";
       let poster = { dataUrl: "", blob: null };
@@ -2314,15 +2491,22 @@
         qStep = 0;
         answers = { q1: null, q2: null, q2Key: null, q3: null };
         composeMode = "sentence";
-        skippedCompose = false;
+        useCustomText = false;
         userText = "";
+        currentEgg = null;
+        eggRerollsLeft = MAX_EGG_REROLLS;
+        seenEggKeys.clear();
         deepLine1 = "";
         deepLine2 = "";
         poster = { dataUrl: "", blob: null };
+        $("sentenceInput").value = "";
+        $("singleWordInput").value = "";
         $("deepLine1").value = "";
         $("deepLine2").value = "";
+        $("customAccordion").classList.remove("is-open");
         $("quoteAccordion").classList.remove("is-open");
         $("deepAccordion").classList.remove("is-open");
+        $("customToggle").setAttribute("aria-expanded", "false");
         $("quoteToggle").setAttribute("aria-expanded", "false");
         $("deepToggle").setAttribute("aria-expanded", "false");
       }
@@ -2579,7 +2763,7 @@
         const delta = ((nextIndex - index + 132) % DECK_COUNT) - 44;
         index = ((nextIndex % DECK_COUNT) + DECK_COUNT) % DECK_COUNT;
         renderFan(delta > 0 ? 1 : delta < 0 ? -1 : 0, fromDrag);
-        tone(index % 5);
+        sfxSlide(index);
       }
 
       $("prev").onclick = function () { move(index - 1, false); };
@@ -2800,9 +2984,7 @@
             ], duration, 0);
           }
           play(shuffleBtn.firstElementChild, [{ transform: "rotate(0)" }, { transform: "rotate(720deg)" }], duration, 0);
-          [0, 0.24, 0.42, 0.54, 0.68, 0.82].forEach(function (ratio, k) {
-            timers.push(setTimeout(function () { tone([0, 2, 3, 1, 2, 4][k]); }, Math.round(duration * ratio)));
-          });
+          sfxShuffle(duration);
           await anim[anim.length - 1].finished;
         } catch (err) {
         } finally {
@@ -2859,7 +3041,7 @@
         busy = true;
         swapBtn.disabled = true;
         go.disabled = true;
-        tone(1);
+        sfxSlide(card);
 
         let pool = deck.filter(function (id) { return !seenCards.has(id); });
         if (!pool.length) {
@@ -2876,7 +3058,7 @@
           flipCard.classList.remove("is-flipped", "is-settled");
           setTimeout(function () {
             mount3DFlip(card, false);
-            tone(4);
+            sfxFlip();
             setTimeout(function () {
               busy = false;
               swapBtn.disabled = false;
@@ -3009,7 +3191,7 @@
       function pickAnswer(key, opt, clickedBtn) {
         if (busy) return;
         busy = true;
-        tone(random(5));
+        sfxChoice(qStep);
         pulseMiniPair();
         $("qSkip").disabled = true;
         answers[key] = opt.label;
@@ -3033,16 +3215,15 @@
             qStep += 1;
             renderQuestion(true);
           } else {
-            show(5);
+            revealEasterResult();
           }
         };
 
-        echoTimer = setTimeout(flushPending, 720);
+        echoTimer = setTimeout(flushPending, 680);
       }
 
       $("echoBar").onclick = flushPending;
       $("qArtBtn").onclick = function () { enlargeFromCurrent(null); };
-      $("cArtBtn").onclick = function () { enlargeFromCurrent(null); };
 
       $("qPrev").onclick = function () {
         if (busy) flushPending();
@@ -3062,11 +3243,100 @@
           qStep += 1;
           renderQuestion(true);
         } else {
-          show(5);
+          revealEasterResult();
         }
       };
 
-      /* ==================== 10. STAGE 5: COMPOSE WITH 44px CHIPS & ZERO-TYPING FALLBACK ==================== */
+      /* ==================== 10. LOCAL PSEUDO-AI EASTER EGG ENGINE + OPTIONAL CUSTOM LINE ==================== */
+      function getCardInfo(numId) {
+        const key = String(numId).padStart(2, "0");
+        const pair = cardTags[key];
+        if (pair && pair.length >= 2) return { key: key, motif: pair[0], feel: pair[1] };
+        return { key: key, motif: "这一幅画", feel: "calm" };
+      }
+
+      function getWordBucket(w) {
+        const b = wordBuckets[w];
+        if (b && easterEggs.bucketLines && easterEggs.bucketLines[b]) return b;
+        // Blend gently with Q1 mood if word isn't mapped
+        if (answers.q1 === "有点闷或沉") return "stuck";
+        if (answers.q1 === "轻松松快") return "relax";
+        return "spark";
+      }
+
+      function pickFromList(list, saltPrefix) {
+        if (!list || !list.length) return "";
+        const fresh = [];
+        for (let i = 0; i < list.length; i++) {
+          const item = list[i];
+          const sig = saltPrefix + ":" + i;
+          if (!seenEggKeys.has(sig)) fresh.push({ item: item, sig: sig });
+        }
+        const pool = fresh.length ? fresh : list.map(function (item, i) { return { item: item, sig: saltPrefix + ":" + i }; });
+        const chosen = pool[random(pool.length)];
+        seenEggKeys.add(chosen.sig);
+        return chosen.item;
+      }
+
+      function pickEasterEgg(forceDifferent) {
+        const info = getCardInfo(card);
+        const w = words[wordIdx];
+        const feelPool = (easterEggs.openers && easterEggs.openers[info.feel]) || (easterEggs.openers && easterEggs.openers.calm) || ["「{motif}」遇上了「{word}」。"];
+        const openerTpl = pickFromList(feelPool, "op-" + info.feel);
+        const opener = openerTpl.replace("{motif}", info.motif).replace("{word}", w);
+
+        const rarePool = easterEggs.rareEggs || [];
+        const allowRare = rarePool.length > 0 && (!forceDifferent || seenEggKeys.size < 30);
+        const isRare = allowRare && (Math.random() < RARE_RATE);
+
+        if (isRare) {
+          const r = pickFromList(rarePool, "rare");
+          return {
+            isRare: true,
+            badge: "★ 稀有 · 拾光",
+            motif: info.motif,
+            opener: opener,
+            hero: r.title,
+            action: r.action
+          };
+        }
+
+        const isContrast = answers.q2Key === "apart";
+        const bucket = getWordBucket(w);
+        let hero;
+        if (isContrast && easterEggs.contrastLines && easterEggs.contrastLines.length) {
+          hero = pickFromList(easterEggs.contrastLines, "contrast");
+        } else {
+          // Slight cross-blend: if Q3 specifically picked "先慢下来歇口气", 35% chance to draw relax line
+          const effBucket = (answers.q3 === "先慢下来歇口气" && Math.random() < 0.35) ? "relax" : bucket;
+          hero = pickFromList((easterEggs.bucketLines && easterEggs.bucketLines[effBucket]) || [], "b-" + effBucket);
+        }
+        const action = pickFromList(easterEggs.actions || [], "act");
+        return {
+          isRare: false,
+          badge: "",
+          motif: info.motif,
+          opener: opener,
+          hero: hero || "今天不用急着想通，先照顾好此刻的自己",
+          action: action || "先喝半杯温水，慢慢呼出三口气"
+        };
+      }
+
+      async function revealEasterResult() {
+        if (busy) return;
+        busy = true;
+        useCustomText = false;
+        currentEgg = pickEasterEgg(false);
+        try {
+          await generateAndShowResult(false);
+        } catch (err) {
+          console.error(err);
+          showToast("海报生成出了点小状况，请再试一次");
+        } finally {
+          busy = false;
+        }
+      }
+
       function renderStarterChips() {
         const w = words[wordIdx];
         const isSentence = composeMode === "sentence";
@@ -3086,7 +3356,6 @@
             b.className = "starter-chip";
             b.textContent = isSentence ? tpl + "……" : tpl;
             b.onclick = function () {
-              skippedCompose = false;
               const inp = isSentence ? $("sentenceInput") : $("singleWordInput");
               inp.value = tpl;
               $("charCount").textContent = inp.value.length + (isSentence ? " / 60" : " / 12");
@@ -3099,7 +3368,6 @@
       }
 
       function syncComposeUI() {
-        const w = words[wordIdx];
         const isSentence = composeMode === "sentence";
         $("sentenceWrap").hidden = !isSentence;
         $("singleWordWrap").hidden = isSentence;
@@ -3107,66 +3375,91 @@
         $("composeHint").classList.remove("is-shown");
 
         if (isSentence) {
-          $("composeLabel").textContent = "用「" + w + "」留一句自己的话";
-          $("composeLabel").setAttribute("for", "sentenceInput");
-          $("btnToggleMode").textContent = "造不出来？只留一个词";
+          $("btnToggleMode").textContent = "只想留一个词";
           $("charCount").textContent = $("sentenceInput").value.length + " / 60";
         } else {
-          $("composeLabel").textContent = "只留一个此刻冒出来的词";
-          $("composeLabel").setAttribute("for", "singleWordInput");
           $("btnToggleMode").textContent = "还是想写一句话";
           $("charCount").textContent = $("singleWordInput").value.length + " / 12";
         }
         renderStarterChips();
       }
 
-      function renderCompose() {
-        syncMiniPair("cArtImg", "cCardTag", "cWordText");
-        $("sentenceInput").value = composeMode === "sentence" && !skippedCompose ? userText : "";
-        $("singleWordInput").value = composeMode === "word" && !skippedCompose ? userText : "";
-        syncComposeUI();
-      }
-
       $("btnToggleMode").onclick = function () {
         composeMode = composeMode === "sentence" ? "word" : "sentence";
-        skippedCompose = false;
         syncComposeUI();
       };
 
       $("sentenceInput").addEventListener("input", function () {
-        skippedCompose = false;
         $("charCount").textContent = this.value.length + " / 60";
         $("composeHint").classList.remove("is-shown");
       });
 
       $("singleWordInput").addEventListener("input", function () {
-        skippedCompose = false;
         $("charCount").textContent = this.value.length + " / 12";
         $("composeHint").classList.remove("is-shown");
       });
 
-      $("cBack").onclick = function () {
-        qStep = TOTAL_Q - 1;
-        show(4);
-      };
-
-      $("btnSkipCompose").onclick = async function () {
+      $("btnApplyCustom").onclick = async function () {
         if (busy) return;
-        skippedCompose = true;
-        composeMode = "word";
-        userText = words[wordIdx];
+        const inp = composeMode === "sentence" ? $("sentenceInput") : $("singleWordInput");
+        const cleaned = inp.value.trim();
+        if (!cleaned) {
+          $("composeHint").textContent = composeMode === "sentence" ? "先写一句话，也可以切换只留一个词" : "写一个或点一个词就行";
+          $("composeHint").classList.add("is-shown");
+          inp.focus();
+          return;
+        }
+        useCustomText = true;
+        userText = cleaned;
         busy = true;
         this.disabled = true;
-        $("btnGenerate").disabled = true;
         try {
-          await generateAndShowResult(false);
+          await generateAndShowResult(true);
         } catch (err) {
-          console.error(err);
-          showToast("海报生成出了点小状况，请再点一次");
+          showToast("更新海报失败，请重试");
         } finally {
           busy = false;
           this.disabled = false;
-          $("btnGenerate").disabled = false;
+        }
+      };
+
+      $("btnRestoreEgg").onclick = async function () {
+        if (busy) return;
+        useCustomText = false;
+        if (!currentEgg) currentEgg = pickEasterEgg(false);
+        busy = true;
+        this.disabled = true;
+        try {
+          await generateAndShowResult(true);
+          showToast("已恢复随机彩蛋签");
+        } catch (err) {
+          showToast("恢复失败，请重试");
+        } finally {
+          busy = false;
+          this.disabled = false;
+        }
+      };
+
+      $("btnRerollEgg").onclick = async function () {
+        if (busy || eggRerollsLeft <= 0) return;
+        eggRerollsLeft -= 1;
+        useCustomText = false;
+        currentEgg = pickEasterEgg(true);
+        busy = true;
+        this.disabled = true;
+        try {
+          await generateAndShowResult(true);
+          sfxReveal(currentEgg.isRare);
+          if (currentEgg.isRare) {
+            showToast("哇！触发了隐藏款「稀有 · 拾光」");
+          } else {
+            showToast("已换一句彩蛋签（剩 " + eggRerollsLeft + " 次）");
+          }
+        } catch (err) {
+          showToast("换彩蛋出了点小状况");
+        } finally {
+          busy = false;
+          this.disabled = eggRerollsLeft <= 0;
         }
       };
 
@@ -3179,66 +3472,51 @@
       function buildConcreteReading() {
         const a = answers;
         const w = words[wordIdx];
-        const txt = userText;
-        const isExitWord = composeMode === "word";
+        const info = getCardInfo(card);
+        const egg = currentEgg || { isRare: false, motif: info.motif, opener: "「" + info.motif + "」遇上了「" + w + "」。", hero: "今天先照顾好自己", action: "喝半杯温水，慢慢呼出三口气" };
 
-        const p1 = [];
+        const p1Parts = [egg.opener];
         const moodMap = {
-          "轻松松快": "第一眼是松快的，眼下心里还留着一块敞亮的地方。",
-          "安静踏实": "第一眼是安静踏实的，心里有底的人才会先停在稳稳的节奏里。",
-          "有点惊讶": "第一眼的惊讶往往最直白，像刚好戳中了一处平时没细看的地方。",
-          "有点闷或沉": "第一眼泛起一点闷意，发紧的地方，往往正是此刻值得停下来看一眼的。",
-          "说不清": "第一眼说不清本来就很真实，还没到非要给自己下定论的时候。"
+          "轻松松快": "第一眼是松快的，眼下心里还留着敞亮的地方。",
+          "安静踏实": "第一眼安静踏实，心里有底的人节奏最稳。",
+          "有点惊讶": "第一眼的惊讶最直白，刚好戳中了一处没细看的地方。",
+          "有点闷或沉": "第一眼有点发闷，发紧的地方往往值得停一下。",
+          "说不清": "第一眼说不清本来就很真实，先不用急着下定论。"
         };
-        if (a.q1) {
-          p1.push("看着这张 " + String(card).padStart(2, "0") + " 号图，" + (moodMap[a.q1] || ("你给的第一眼感觉是" + a.q1 + "。")));
-        }
+        if (a.q1 && moodMap[a.q1]) p1Parts.push(moodMap[a.q1]);
 
-        const p2 = [];
-        const usedWord = txt && txt.indexOf(w) !== -1;
+        const p2Parts = [];
         if (a.q2Key === "apart") {
-          if (!skippedCompose && usedWord) {
-            p2.push("前面你觉得「" + w + "」和这张画不太搭、想先放着，写下来却还是提到了" + formatQuoteRef(txt) + "——这个词大概一直在你心里打转。");
-          } else {
-            p2.push("前面你把「" + w + "」先搁在旁边，不硬凑也好，画面本身已经替你把感受递出来了。");
-          }
+          p2Parts.push("你觉得「" + w + "」和这幅画不太搭、先放着——不硬凑反而最有趣。");
         } else if (a.q2Key === "word") {
-          p2.push("「" + w + "」比画面更早戳中你，最近脑海里反复转的大多就是这一层念头。");
+          p2Parts.push("「" + w + "」比画面更早戳中你，最近念头多半绕着这一层转。");
         } else if (a.q2Key === "pic") {
-          p2.push("你是先被画面里的气氛接住，再借「" + w + "」给这份感受落了个名字。");
+          p2Parts.push("你是先被画面接住，再借「" + w + "」给这份感受落了个名字。");
         } else if (a.q2Key === "both") {
-          p2.push("「" + w + "」放进这张画里刚好对上了拍子，像一下替你拼出了此刻的心情。");
+          p2Parts.push("画与词刚好对上拍子，一下把此刻的心情拼出来了。");
         }
-
         if (a.q3) {
           const actMap = {
-            "先慢下来歇口气": "你想「先慢下来歇口气」，这两天不妨先替自己划出一小段不用赶的空档。",
-            "把话摊开说清楚": "你选了「把话摊开说清楚」，憋在心里的事，挑一句轻一点的话先递出去往往就松了。",
-            "换个方向试一试": "你选了「换个方向试一试」，在原来的框里耗着不如先换个角度迈一小步。",
-            "维持原样就挺好": "你选了「维持原样就挺好」——不动也是一种清醒的选择，先这样本来就很稳。"
+            "先慢下来歇口气": "你想先慢下来歇口气，这两天不妨划一小段不用赶的空档。",
+            "把话摊开说清楚": "你想把话摊开说清楚，挑一句轻一点的先递出去往往就松了。",
+            "换个方向试一试": "你想换个方向试一试，与其在原处耗着不如先挪一小步。",
+            "维持原样就挺好": "你想维持原样——不动也是一种清醒的选择。"
           };
-          if (actMap[a.q3]) p2.push(actMap[a.q3]);
+          if (actMap[a.q3]) p2Parts.push(actMap[a.q3]);
         }
-
         if (deepLine1 || deepLine2) {
           const extras = [];
           if (deepLine1) extras.push("画里的第一句话是" + formatQuoteRef(deepLine1));
           if (deepLine2) extras.push("下一秒" + formatQuoteRef(deepLine2));
-          p2.push(extras.join("，") + "——这两处连起来，就是此刻最直白的走向。");
+          p2Parts.push(extras.join("，") + "——这两处连起来就是此刻最直白的走向。");
         }
 
-        let p3;
-        if (skippedCompose) {
-          p3 = "此刻先不急着造句，就把「" + w + "」留在手边。过两天再回来看这组图和词，也许会冒出新的答案。";
-        } else if (isExitWord) {
-          p3 = "最后你只留下了" + formatQuoteRef(txt) + "。不用急着想透全部，遇到拿不准的小事，先朝这个方向选一次就够了。";
-        } else {
-          p3 = "你最后留给自己的是" + formatQuoteRef(txt) + "。把这句当成这一阵的尺子，做决定前拿它照一下就清楚了。";
-        }
+        const p3 = useCustomText
+          ? ("你换上了自己的话：" + formatQuoteRef(userText) + "。")
+          : ("今日小动作：" + egg.action + "。");
 
-        const out = [];
-        if (p1.length) out.push(p1.join(""));
-        if (p2.length) out.push(p2.join(""));
+        const out = [p1Parts.join("")];
+        if (p2Parts.length) out.push(p2Parts.join(""));
         out.push(p3);
         return out;
       }
@@ -3358,16 +3636,37 @@
           ctx.fill();
         }
 
-        // Double hairline gold frame
-        ctx.strokeStyle = "rgba(222, 196, 142, 0.36)";
-        ctx.lineWidth = 2;
+        // Double hairline gold frame (brighter antique gold on Rare hidden drop!)
+        const isRareCard = Boolean(!useCustomText && currentEgg && currentEgg.isRare);
+        ctx.strokeStyle = isRareCard ? "rgba(246, 214, 134, 0.78)" : "rgba(222, 196, 142, 0.36)";
+        ctx.lineWidth = isRareCard ? 3 : 2;
         drawRoundedRect(ctx, 42, 42, W - 84, H - 84, 28);
         ctx.stroke();
 
-        ctx.strokeStyle = "rgba(222, 196, 142, 0.16)";
+        ctx.strokeStyle = isRareCard ? "rgba(246, 214, 134, 0.34)" : "rgba(222, 196, 142, 0.16)";
         ctx.lineWidth = 1;
         drawRoundedRect(ctx, 56, 56, W - 112, H - 112, 20);
         ctx.stroke();
+
+        // Optional rare hidden ribbon on top-left
+        if (isRareCard) {
+          ctx.save();
+          const rbGrad = ctx.createLinearGradient(82, 86, 300, 140);
+          rbGrad.addColorStop(0, "rgba(228, 182, 84, 0.92)");
+          rbGrad.addColorStop(1, "rgba(182, 136, 50, 0.88)");
+          drawRoundedRect(ctx, 84, 90, 214, 48, 24);
+          ctx.fillStyle = rbGrad;
+          ctx.fill();
+          ctx.strokeStyle = "rgba(255, 242, 204, 0.85)";
+          ctx.lineWidth = 1.4;
+          ctx.stroke();
+          ctx.fillStyle = "#261a0b";
+          ctx.font = "600 22px " + sans;
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText("★ 稀有 · 拾光", 191, 115);
+          ctx.restore();
+        }
 
         // 2. Top brand header: 玉瑶司 · 心象卡 + subtle daily stamp
         ctx.fillStyle = "#f4e6c6";
@@ -3457,59 +3756,73 @@
         drawSpacedText(ctx, wordText, W / 2, plaqueY + 1, wSpace, "center");
         ctx.restore();
 
-        // 4. User's sentence / exit word (LARGEST typography) + Concrete reflection paragraphs
+        // 4. Hero Easter Egg Quote (or Custom Line) + Tailored Knowledge-Base Reflection
         const contentTop = (wordFirst ? artY + artH + 46 : artY + artH + 86);
         const footerDividerY = 1712;
         const leftX = 112;
         const maxW = W - 224;
-        const isExitWord = composeMode === "word";
+        const eggHero = currentEgg ? currentEgg.hero : "今天不用急着想通，先照顾好此刻的自己";
+        const heroText = useCustomText ? userText : eggHero;
+        const isExitWord = useCustomText && composeMode === "word";
 
-        let mainFont = 52;
-        let mainLH = 76;
+        let mainFont = 48;
+        let mainLH = 72;
         let mainLines = [];
         if (isExitWord) {
-          const cLen = Array.from(userText).length;
+          const cLen = Array.from(heroText).length;
           mainFont = cLen <= 2 ? 78 : cLen <= 4 ? 64 : 52;
           mainLH = Math.round(mainFont * 1.25);
-          mainLines = ["「 " + userText + " 」"];
+          mainLines = ["「 " + heroText + " 」"];
         } else {
-          const cLen = Array.from(userText).length;
-          mainFont = cLen <= 14 ? 48 : cLen <= 28 ? 42 : 38;
-          mainLH = Math.round(mainFont * 1.46);
+          const cLen = Array.from(heroText).length;
+          mainFont = cLen <= 14 ? 46 : cLen <= 24 ? 41 : 37;
+          mainLH = Math.round(mainFont * 1.44);
           ctx.font = "500 " + mainFont + "px " + serif;
-          mainLines = wrapChineseText(ctx, userText, maxW - 26);
+          mainLines = wrapChineseText(ctx, heroText, maxW - 30);
         }
 
+        const badgeLineH = (!useCustomText && isRareCard) ? 40 : 0;
         const availH = footerDividerY - contentTop;
         const mainH = mainLines.length * mainLH;
-        let bodySize = 25;
-        let bodyLH = 40;
-        let paraGap = 16;
+        let bodySize = 24;
+        let bodyLH = 39;
+        let paraGap = 15;
         let wrapped = [];
         let totalH = 0;
 
-        for (const trySize of [25, 23, 21, 19]) {
+        for (const trySize of [24, 22, 20, 18]) {
           bodySize = trySize;
           bodyLH = Math.round(trySize * 1.56);
-          paraGap = trySize >= 23 ? 16 : 12;
+          paraGap = trySize >= 22 ? 15 : 12;
           ctx.font = "400 " + bodySize + "px " + sans;
           wrapped = paragraphs.map(function (p) { return wrapChineseText(ctx, p, maxW); });
           const linesTotal = wrapped.reduce(function (s, a) { return s + a.length; }, 0);
-          totalH = mainH + 30 + linesTotal * bodyLH + Math.max(0, wrapped.length - 1) * paraGap;
+          totalH = badgeLineH + mainH + 30 + linesTotal * bodyLH + Math.max(0, wrapped.length - 1) * paraGap;
           if (totalH <= availH - 18) break;
         }
 
         let cy = contentTop + Math.max(8, (availH - totalH) / 2);
 
-        // Draw exit word / sentence
+        if (!useCustomText && isRareCard) {
+          ctx.save();
+          ctx.font = "500 22px " + sans;
+          ctx.fillStyle = "#f4d07d";
+          ctx.textAlign = "left";
+          ctx.textBaseline = "middle";
+          ctx.fillText("隐藏彩蛋 · 约 12% 概率遇见这一签", leftX + 24, cy + 14);
+          ctx.restore();
+          cy += badgeLineH;
+        }
+
+        // Draw hero line (with jade or rare gold accent bar)
         ctx.save();
         ctx.font = "500 " + mainFont + "px " + serif;
-        ctx.fillStyle = "#fff2d6";
+        ctx.fillStyle = isRareCard ? "#ffe9ad" : "#fff2d6";
         ctx.textBaseline = "middle";
         if (isExitWord) {
           drawSpacedText(ctx, mainLines[0], W / 2, cy + mainLH / 2, 6, "center");
         } else {
-          ctx.strokeStyle = "rgba(116, 166, 128, 0.85)";
+          ctx.strokeStyle = isRareCard ? "rgba(246, 208, 118, 0.92)" : "rgba(116, 166, 128, 0.88)";
           ctx.lineWidth = 4;
           ctx.beginPath();
           ctx.moveTo(leftX, cy + mainLH * 0.22);
@@ -3549,7 +3862,10 @@
         ctx.stroke();
 
         const idStr = String(card).padStart(2, "0");
-        const chain = "我抽到了 " + idStr + "号 ×『" + wordText + "』，你呢？";
+        const isRareFooter = Boolean(!useCustomText && currentEgg && currentEgg.isRare);
+        const chain = isRareFooter
+          ? ("★ 我抽到了隐藏签 " + idStr + "号 ×『" + wordText + "』，你呢？")
+          : ("我抽到了 " + idStr + "号 ×『" + wordText + "』，你呢？");
         ctx.fillStyle = "#f4e2ad";
         ctx.font = "500 29px " + serif;
         ctx.textAlign = "center";
@@ -3615,26 +3931,36 @@
           lastCard = card;
           bumpDailyCount();
         }
+        if (!currentEgg) currentEgg = pickEasterEgg(false);
+        const isRareNow = Boolean(!useCustomText && currentEgg && currentEgg.isRare);
         const paragraphs = buildConcreteReading();
         const idStr = String(card).padStart(2, "0");
         const wordText = words[wordIdx];
 
         $("readingPairTag").textContent = idStr + "号 × " + wordText;
-        const moodFrag = answers.q1 ? ("，第一眼「" + answers.q1 + "」") : "";
-        currentChainText = "我抽到了 " + idStr + "号 ×『" + wordText + "』" + moodFrag + "，你抽到几号？ #心象卡 #每日一卡";
-        $("btnCopyChain").textContent = "复制接龙文案：我抽到了 " + idStr + "号 ×『" + wordText + "』";
+        $("posterWrap").classList.toggle("is-rare", isRareNow);
 
-        // Build compact 3-answer pill strip
+        const moodFrag = answers.q1 ? ("，第一眼「" + answers.q1 + "」") : "";
+        const rareTag = isRareNow ? "【隐藏签·稀有拾光】" : "";
+        currentChainText = "我抽到了 " + rareTag + idStr + "号 ×『" + wordText + "』" + moodFrag + "，你抽到几号？ #心象卡 #每日一卡";
+        $("btnCopyChain").textContent = isRareNow ? "复制隐藏签接龙" : "复制接龙文案";
+
+        const rerollBtn = $("btnRerollEgg");
+        rerollBtn.textContent = eggRerollsLeft > 0 ? ("换一句彩蛋 (" + eggRerollsLeft + ")") : "彩蛋已换完";
+        rerollBtn.disabled = eggRerollsLeft <= 0;
+
+        // Build compact pills (with rare badge if triggered!)
         const pills = [];
-        if (answers.q1) pills.push("第一眼：" + answers.q1);
-        if (answers.q2) pills.push("词画：" + answers.q2);
-        if (answers.q3) pills.push("想改：" + answers.q3);
+        if (isRareNow) pills.push({ text: "★ 稀有 · 拾光", rare: true });
+        if (answers.q1) pills.push({ text: "第一眼：" + answers.q1, rare: false });
+        if (answers.q2) pills.push({ text: "词画：" + answers.q2, rare: false });
+        if (answers.q3) pills.push({ text: "想改：" + answers.q3, rare: false });
         setChildren(
           $("summaryStrip"),
-          pills.map(function (t) {
+          pills.map(function (obj) {
             const sp = document.createElement("span");
-            sp.className = "summary-pill";
-            sp.textContent = t;
+            sp.className = obj.rare ? "rare-pill-tag" : "summary-pill";
+            sp.textContent = obj.text;
             return sp;
           })
         );
@@ -3644,24 +3970,35 @@
         $("quoteText").textContent = qData[0] || "";
         $("quoteSource").textContent = qData[1] || "";
 
+        const displayParas = [useCustomText ? ("「" + userText + "」") : currentEgg.hero].concat(paragraphs);
         setChildren(
           $("readingBody"),
-          paragraphs.map(function (txt, idx) {
+          displayParas.map(function (txt, idx) {
             const p = document.createElement("p");
-            if (idx === paragraphs.length - 1) p.className = "is-closing";
+            if (idx === 0) p.className = "is-closing";
             p.textContent = txt;
             return p;
           })
         );
 
+        syncComposeUI();
         const built = await renderPoster(paragraphs);
         poster = built;
         $("posterImg").src = built.dataUrl;
 
+        const pw = $("posterWrap");
+        if (pw && !reduced) {
+          pw.classList.remove("poster-spark");
+          void pw.offsetWidth;
+          pw.classList.add("poster-spark");
+        }
+
         if (!isRefresh) {
           show(6);
+          sfxReveal(isRareNow);
+          if (isRareNow) showToast("★ 触发隐藏签「稀有 · 拾光」");
         } else {
-          showToast("海报已更新");
+          showToast(isRareNow ? "★ 触发隐藏签「稀有 · 拾光」" : "海报已更新");
           window.scrollTo({ top: 0, behavior: "smooth" });
         }
       }
@@ -3671,33 +4008,6 @@
         copyTextCompat(currentChainText).then(function (ok) {
           showToast(ok ? "接龙文案已复制，去评论区发一条试试" : "请长按文字版手动复制");
         });
-      };
-
-      $("btnGenerate").onclick = async function () {
-        if (busy) return;
-        const inp = composeMode === "sentence" ? $("sentenceInput") : $("singleWordInput");
-        const cleaned = inp.value.trim();
-        if (!cleaned) {
-          $("composeHint").textContent = composeMode === "sentence" ? "写一句或点下方「直接出海报」都可以" : "点一个快捷词或直接出海报都可以";
-          $("composeHint").classList.add("is-shown");
-          inp.focus();
-          return;
-        }
-        skippedCompose = false;
-        userText = cleaned;
-        busy = true;
-        $("btnGenerate").disabled = true;
-        $("btnGenerate").textContent = "生成中…";
-        try {
-          await generateAndShowResult(false);
-        } catch (err) {
-          console.error(err);
-          showToast("海报生成出了点小状况，请再点一次");
-        } finally {
-          busy = false;
-          $("btnGenerate").disabled = false;
-          $("btnGenerate").textContent = "生成心象海报";
-        }
       };
 
       $("btnUpdateDeep").onclick = async function () {
@@ -3756,6 +4066,11 @@
       };
 
       // Collapsible accordions on Result Page
+      $("customToggle").onclick = function () {
+        const box = $("customAccordion");
+        const open = box.classList.toggle("is-open");
+        this.setAttribute("aria-expanded", String(open));
+      };
       $("quoteToggle").onclick = function () {
         const box = $("quoteAccordion");
         const open = box.classList.toggle("is-open");
@@ -3782,7 +4097,6 @@
           window.scrollTo(0, 0);
           requestAnimationFrame(function () { landscape(false); });
           if (p === 4) renderQuestion(false);
-          if (p === 5) renderCompose();
           return;
         }
 
@@ -3879,7 +4193,7 @@
           setTimeout(function () {
             busy = false;
             show(1);
-            setTimeout(function () { tone(4); }, 220);
+            sfxFlip();
           }, 360);
           return;
         }
@@ -3907,9 +4221,7 @@
             busy = false;
             go.disabled = false;
             show(3);
-            tone(0);
-            setTimeout(function () { tone(2); }, 130);
-            setTimeout(function () { tone(4); }, 300);
+            sfxCompassLand();
             return;
           }
           let next;
@@ -3917,7 +4229,7 @@
             next = words[random(words.length)];
           } while (next === out.textContent || (step === totalSteps - 1 && next === words[wordIdx]));
           out.textContent = next;
-          if (step % 8 === 0) tone((step / 2) % 5);
+          if (step % 2 === 0 || step > totalSteps - 10) sfxCompassTick(step / totalSteps);
           elapsed += (32 + Math.pow(Math.floor(step / 2) + 1, 2) * (isLowTier ? 0.56 : 0.28)) / 2;
           step++;
           setTimeout(tick, Math.max(0, begin + elapsed - performance.now()));
