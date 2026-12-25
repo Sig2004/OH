@@ -431,27 +431,40 @@
         0 18px 38px rgba(0, 0, 0, 0.72);
     }
 
-    .card:not(.active, .single):hover {
-      transform: translate(-50%, -50%) translate(var(--x), calc(var(--y) - 10px)) rotate(var(--a));
+    .card.is-hovered {
+      z-index: 65 !important;
+      opacity: 1 !important;
+      transform: translate(-50%, -50%) translate(var(--x), calc(var(--y) - 22px)) rotate(var(--a)) scale(1.05);
+      box-shadow:
+        0 0 0 1.8px rgba(250, 226, 170, 0.95),
+        0 0 32px rgba(144, 200, 156, 0.42),
+        0 0 46px rgba(244, 208, 128, 0.38),
+        0 20px 42px rgba(0, 0, 0, 0.76);
     }
 
-    /* 0.35s light-gathering draw bridge before flip */
+    #fan.has-hover .card.active:not(.is-hovered) {
+      transform: translate(-50%, -50%) translate(var(--x), calc(var(--y) + 10px)) rotate(var(--a)) scale(0.98);
+      box-shadow: 0 10px 22px rgba(0, 0, 0, 0.62);
+      opacity: 0.86 !important;
+    }
+
+    /* 0.36s tactile pull-out & pre-flip flight before 3D reveal */
     #fan.is-drawing .card.is-picked {
       z-index: 90 !important;
       opacity: 1 !important;
-      transform: translate(-50%, -50%) translate(0, -18px) rotate(0deg) scale(1.09);
+      transform: translate(-50%, -50%) translate(0, -48px) rotate(0deg) scale(1.11) rotateY(-18deg);
       box-shadow:
         0 0 0 2px rgba(252, 234, 184, 0.96),
-        0 0 46px rgba(154, 212, 166, 0.48),
-        0 0 64px rgba(244, 208, 128, 0.44),
-        0 24px 48px rgba(0, 0, 0, 0.78);
-      transition: transform 350ms var(--ease-apple), box-shadow 350ms ease;
+        0 0 46px rgba(154, 212, 166, 0.50),
+        0 0 68px rgba(244, 208, 128, 0.46),
+        0 28px 54px rgba(0, 0, 0, 0.80);
+      transition: transform 360ms var(--ease-apple), box-shadow 360ms ease;
     }
 
     #fan.is-drawing .card.is-dismissed {
       opacity: 0 !important;
-      transform: translate(-50%, -50%) translate(var(--x), calc(var(--y) + 28px)) rotate(var(--a)) scale(0.92);
-      transition: transform 320ms var(--ease-apple), opacity 260ms ease;
+      transform: translate(-50%, -50%) translate(var(--x), calc(var(--y) + 42px)) rotate(var(--a)) scale(0.88);
+      transition: transform 320ms var(--ease-apple), opacity 250ms ease;
     }
 
     .mixing .card {
@@ -543,11 +556,17 @@
     }
 
     nav::before {
-      content: "";
+      display: none;
+    }
+
+    .deck-counter {
       order: 1;
-      width: 48px;
-      height: 1px;
-      background: linear-gradient(90deg, transparent, #dbba81, transparent);
+      min-width: 68px;
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      letter-spacing: 0.14em;
+      color: rgba(235, 222, 188, 0.78);
+      text-align: center;
     }
 
     #next {
@@ -641,12 +660,12 @@
       width: 100%;
       height: 100%;
       transform-style: preserve-3d;
-      transform: rotateY(0deg) scale(0.96);
-      transition: transform 760ms cubic-bezier(0.2, 0.85, 0.26, 1);
+      transform: translateY(-22px) rotateY(-18deg) scale(1.06);
+      transition: transform 740ms cubic-bezier(0.2, 0.85, 0.26, 1);
     }
 
     .flip-card.is-flipped {
-      transform: rotateY(180deg) scale(1);
+      transform: translateY(0) rotateY(180deg) scale(1);
     }
 
     .flip-face {
@@ -1398,6 +1417,7 @@
 
     <nav id="nav" aria-label="微调选牌">
       <button aria-label="上一张" id="prev">‹</button>
+      <span class="deck-counter" id="deckCounter">1 / 88</span>
       <button aria-label="下一张" id="next">›</button>
     </nav>
 
@@ -1805,15 +1825,28 @@
       /* ==================== 5. 88-CARD FAN + AURA FLOW + SHEEN ==================== */
       let auraShift = 0;
       let sheenTimer = null;
+      let hoveredCardEl = null;
 
-      function triggerActiveSheen() {
-        const activeCard = fan.querySelector(".card.active");
-        if (!activeCard) return;
-        const sheen = activeCard.querySelector(".card-sheen");
+      function clearHoverFocus() {
+        if (hoveredCardEl) {
+          hoveredCardEl.classList.remove("is-hovered");
+          hoveredCardEl = null;
+        }
+        fan.classList.remove("has-hover");
+      }
+
+      function triggerCardSheen(targetCard) {
+        const cardEl = targetCard || fan.querySelector(".card.active");
+        if (!cardEl) return;
+        const sheen = cardEl.querySelector(".card-sheen");
         if (!sheen) return;
         sheen.classList.remove("is-sweeping");
         void sheen.offsetWidth;
         sheen.classList.add("is-sweeping");
+      }
+
+      function triggerActiveSheen() {
+        triggerCardSheen(hoveredCardEl || fan.querySelector(".card.active"));
       }
 
       function renderFan(shiftDir = 0) {
@@ -1832,25 +1865,66 @@
           const a = i * Math.min(3.6, 30 / n);
           const x = i * dx;
           const y = x * Math.tan((a * Math.PI) / 360);
+          // Smooth natural arc (avoid a rigid 42px center-only cliff)
+          const arcLift = i === 0 ? -w * 0.055 : Math.min(k, 3) * w * 0.036;
           s.setProperty("--a", `${a}deg`);
           s.setProperty("--x", `${x}px`);
-          s.setProperty("--y", `${y + (i ? w * 0.14 : -w * 0.095)}px`);
+          s.setProperty("--y", `${y + arcLift}px`);
           s.zIndex = String(50 - k);
           el.classList.toggle("active", !i);
-          s.opacity = i ? String(Math.max(0.48, 0.94 - k * 0.045)) : "1";
+          s.opacity = i ? String(Math.max(0.50, 0.95 - k * 0.042)) : "1";
         }
 
-        // Smooth roving aura follows swipe direction slightly and settles back gracefully
+        const counterEl = $("deckCounter");
+        if (counterEl) counterEl.textContent = `${index + 1} / 88`;
+
+        // Smooth roving aura + tactile pop impulse when stepping cards
         if (shiftDir !== 0) {
-          auraShift = Math.max(-44, Math.min(44, shiftDir * 24));
-          fanAura.style.transform = `translate3d(${auraShift}px, -4px, 0) scale(1.04)`;
+          clearHoverFocus();
+          auraShift = Math.max(-52, Math.min(52, shiftDir * 30));
+          fanAura.style.transform = `translate3d(${auraShift}px, -6px, 0) scale(1.06)`;
+          const incoming = fan.querySelector(".card.active");
+          if (incoming && !reduced && incoming.animate) {
+            const tx = parseFloat(incoming.style.getPropertyValue("--x")) || 0;
+            const ty = parseFloat(incoming.style.getPropertyValue("--y")) || 0;
+            incoming.animate(
+              [
+                { transform: `translate(-50%,-50%) translate(${tx + shiftDir * 22}px,${ty + 14}px) rotate(${shiftDir * 4.5}deg) scale(0.95)` },
+                { transform: `translate(-50%,-50%) translate(${tx}px,${ty - 7}px) rotate(${-shiftDir * 1.2}deg) scale(1.03)`, offset: 0.62 },
+                { transform: `translate(-50%,-50%) translate(${tx}px,${ty}px) rotate(0deg) scale(1)` }
+              ],
+              { duration: 320, easing: "cubic-bezier(0.22, 0.82, 0.28, 1)" }
+            );
+          }
           clearTimeout(sheenTimer);
           sheenTimer = setTimeout(() => {
             fanAura.style.transform = "translate3d(0, 0, 0) scale(1)";
-            triggerActiveSheen();
-          }, 190);
+            triggerCardSheen(fan.querySelector(".card.active"));
+          }, 160);
         }
       }
+
+      // Live pointer-hover focus & aura tracking across visible fan cards
+      fan.addEventListener("pointerover", (e) => {
+        if (phase !== 0 || busy || isDragging || e.pointerType === "touch") return;
+        const target = e.target.closest(".card");
+        if (!target || target === hoveredCardEl) return;
+        if (hoveredCardEl) hoveredCardEl.classList.remove("is-hovered");
+        hoveredCardEl = target;
+        target.classList.add("is-hovered");
+        fan.classList.add("has-hover");
+
+        const tx = parseFloat(target.style.getPropertyValue("--x")) || 0;
+        const clampedX = Math.max(-120, Math.min(120, tx * 0.62));
+        fanAura.style.transform = `translate3d(${clampedX}px, -10px, 0) scale(1.05)`;
+        triggerCardSheen(target);
+      });
+
+      stage.addEventListener("pointerleave", () => {
+        if (phase !== 0 || busy) return;
+        clearHoverFocus();
+        fanAura.style.transform = "translate3d(0, 0, 0) scale(1)";
+      });
 
       function move(nextIndex) {
         if (busy || phase !== 0) return;
@@ -1907,9 +1981,9 @@
         if (isDragging || busy || phase !== 0 || !pick.button || Math.hypot(pick.x - e.clientX, pick.y - e.clientY) > 9) {
           return;
         }
+        // Keep clicked card in its real fan slot so it flies gracefully to center during the 0.36s draw!
         index = Number(pick.button.dataset.i);
-        renderFan(0);
-        advance();
+        advance(pick.button);
       };
 
       /* ==================== 6. SHUFFLE ANIMATION (PRESERVED & POLISHED) ==================== */
@@ -1917,6 +1991,8 @@
         if (busy || phase !== 0) return;
         busy = true;
         dragStart = null;
+        clearHoverFocus();
+        fanAura.style.transform = "";
         const anim = [];
         const timers = [];
         const fx = document.createElement("div");
@@ -1996,12 +2072,18 @@
             );
             const frame = (offset, transform) => ({ offset, transform, easing: ease });
             const stack = pose(i * 0.55, depth * 7, i * 0.35, 0.77);
+            const centerArc = i === 0
+              ? pose(-span * 0.52, -w * 0.24, -14, 0.78, -24)
+              : pose(side * span * (0.66 + 0.32 * depth), w * (depth * 0.19 - 0.08), side * (12 + depth * 18), 0.73, side * 18);
+            const centerCross = i === 0
+              ? pose(span * 0.44, w * 0.16, 12, 0.76, 28)
+              : pose(side * span * 0.38, side * w * 0.32, -side * 10, 0.72, side * 38);
             play(el, [
               frame(0, home),
               frame(0.04 * (1 - depth), home),
-              frame(0.22, stack),
-              frame(0.385, pose(side * span * (0.66 + 0.32 * depth), w * (depth * 0.19 - 0.08), side * (12 + depth * 18), 0.73, side * 18)),
-              frame(0.49, pose(side * span * 0.38, side * w * 0.32, -side * 10, 0.72, side * 38)),
+              frame(0.20, i === 0 ? pose(0, -w * 0.18, -5, 0.84) : stack),
+              frame(0.385, centerArc),
+              frame(0.49, centerCross),
               frame(0.586, pose(-side * span * (0.57 + depth * 0.29), w * (0.1 - depth * 0.17), -side * (10 + depth * 15), 0.74)),
               frame(0.67 + 0.075 * depth, stack),
               frame(0.76 + 0.05 * depth, pose(i * 1.5, depth * 9, i * 0.65, 0.89)),
@@ -2337,16 +2419,16 @@
         }
       }
 
-      function advance() {
+      function advance(explicitCardEl = null) {
         if (busy) return;
         tone(2);
 
-        // Stage 0 -> Stage 1: 0.35s light-gathering bridge + preloading image -> 3D flip
+        // Stage 0 -> Stage 1: 0.36s tactile pull-out flight + preloading image -> seamless 3D flip
         if (phase === 0) {
           busy = true;
           card = deck[index];
           seenCards.add(card);
-          loadCard(card); // Start decoding JPEG immediately during the 0.35s bridge!
+          loadCard(card); // Start decoding JPEG immediately during the 0.36s flight!
 
           if (reduced) {
             busy = false;
@@ -2354,20 +2436,25 @@
             return;
           }
 
-          const pickedEl = fan.querySelector(`.card[data-i="${index}"]`);
+          clearHoverFocus();
+          const pickedEl = (explicitCardEl && explicitCardEl.nodeType === 1)
+            ? explicitCardEl
+            : fan.querySelector(`.card[data-i="${index}"]`);
+          fanAura.style.transform = "";
           fanAura.classList.add("is-gathering");
+          void fan.offsetWidth;
           fan.classList.add("is-drawing");
           fan.querySelectorAll(".card").forEach((c) => {
             c.classList.toggle("is-picked", c === pickedEl);
             c.classList.toggle("is-dismissed", c !== pickedEl);
           });
-          triggerActiveSheen();
+          triggerCardSheen(pickedEl);
 
           setTimeout(() => {
             busy = false;
             show(1);
             setTimeout(() => tone(4), 220);
-          }, 350);
+          }, 360);
           return;
         }
 
@@ -2417,7 +2504,7 @@
         tick();
       }
 
-      go.onclick = advance;
+      go.onclick = () => advance(null);
 
       $("again").onclick = () => {
         answers = [null, null, null];
@@ -2425,6 +2512,7 @@
         seenCards.clear();
         card = 0;
         num = 0;
+        mix();
         $("photo").replaceChildren();
         recall.replaceChildren();
         solo.innerHTML = "";
