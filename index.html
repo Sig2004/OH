@@ -3313,97 +3313,14 @@
       /* ==================== 10. DECK POOL & RECOMMENDED WORD SELECTION ==================== */
       function updateDeckPoolPill() {
         const pill = $("deckPoolToggle");
-        if (phase === 0) {
-          const q1 = qAnswers.q1;
-          if (q1 && q1.key && q1.key !== "I") {
-            pill.hidden = false;
-            pill.textContent = useFullDeck
-              ? ("当前全部 88 张 · 切回「" + q1.label + "」相近画")
-              : ("先摊开与你所选相近的 " + deck.length + " 张 · 点此切全 88 张");
-          } else {
-            pill.hidden = true;
-          }
-          return;
-        }
-        if (phase === 2) {
-          const q3Idx = getQ3WordIndices();
-          const q2Idx = getQ2WordIndices();
-          if (q3Idx.length > 0 || q2Idx.length > 0) {
-            pill.hidden = false;
-            pill.textContent = useFullWords
-              ? "当前全部 88 字卡 · 点此切回推荐字卡"
-              : "已按你的回答先挑字卡 · 点此切全 88 字卡";
-          } else {
-            pill.hidden = true;
-          }
-          return;
-        }
-        pill.hidden = true;
+        if (pill) pill.hidden = true;
       }
-
-      $("deckPoolToggle").onclick = function () {
-        if (busy) return;
-        if (phase === 0) {
-          useFullDeck = !useFullDeck;
-          mix();
-          renderFan(0, false);
-          updateDeckPoolPill();
-          sfxSlide(2);
-        } else if (phase === 2) {
-          useFullWords = !useFullWords;
-          renderWordRecPanel();
-          updateDeckPoolPill();
-          sfxSlide(1);
-        }
-      };
 
       function renderWordRecPanel() {
         const panel = $("wordRecPanel");
-        if (phase !== 2) {
-          panel.hidden = true;
-          main.classList.remove("has-rec-words");
-          return;
-        }
-        const q3Idx = getQ3WordIndices();
-        const q2Idx = getQ2WordIndices();
-        const hasRec = !useFullWords && (q3Idx.length > 0 || q2Idx.length > 0);
+        if (panel) panel.hidden = true;
+        main.classList.remove("has-rec-words");
         updateDeckPoolPill();
-        main.classList.toggle("has-rec-words", hasRec);
-
-        if (!hasRec) {
-          panel.hidden = true;
-          return;
-        }
-        panel.hidden = false;
-        const primary = q3Idx.length ? q3Idx : q2Idx;
-        $("wordRecLabel").textContent = q3Idx.length
-          ? "点选下方推荐字卡，或用罗盘随机抽："
-          : "按你的习惯推荐，点词直出海报：";
-
-        setChildren(
-          $("wordRecChips"),
-          primary.map(function (wi) {
-            const b = document.createElement("button");
-            b.type = "button";
-            b.className = "word-rec-chip";
-            b.textContent = words[wi];
-            b.onclick = function () {
-              if (busy) return;
-              wordIdx = wi;
-              customNote = "";
-              sfxReveal(false);
-              generateAndShowResult(false);
-            };
-            return b;
-          })
-        );
-
-        if (q3Idx.length && q2Idx.length) {
-          const dirNames = q2Idx.map(function (wi) { return words[wi]; }).join(" / ");
-          $("wordRecHint").textContent = "行动方向参考（" + qAnswers.q2.label + "）：" + dirNames;
-        } else {
-          $("wordRecHint").textContent = "也可点下方「转动罗盘抽词」随机抽";
-        }
       }
 
       /* ==================== 11. LEGIBLE, ZERO-BS 1080x1920 POSTER (ANDROID + IOS OPTIMIZED!) ==================== */
@@ -4027,11 +3944,11 @@
           setTimeout(function () { triggerCardSheen(poolSlots[poolHalf]); }, 220);
         }
 
-        $("title").textContent = ["心象卡", "你的图卡", "选取字卡", "你的字卡"][p];
+        $("title").textContent = ["心象卡", "你的图卡", "抽取字卡", "你的字卡"][p];
         $("sub").textContent = [
           "心里想着最近的一件事，滑牌先抽一张图",
           "轻触画面可放大细看，也可点击「换一张」",
-          "可直接点下方推荐字卡，或转动罗盘随机抽",
+          "静下心来，转动罗盘抽取你的字卡",
           "图与词已就位，展开你的心象海报"
         ][p];
         go.textContent = ["确认抽卡", "下一步 · 轻问挑词", "转动罗盘抽词", "查看心象海报"][p];
