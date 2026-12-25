@@ -39,6 +39,8 @@
       background: var(--bg-deep);
       color: var(--gold-bright);
       font-family: var(--font-serif);
+      font-synthesis: weight;
+      text-rendering: optimizeLegibility;
       -webkit-font-smoothing: antialiased;
       user-select: none;
       -webkit-user-select: none;
@@ -1933,6 +1935,14 @@
       }
     }
 
+    @media (max-width: 360px) {
+      .btn-primary { min-width: 144px; font-size: 14.5px; padding: 0 16px; }
+      .btn-secondary { min-width: 92px; font-size: 13.5px; padding: 0 12px; }
+      .result-actions, .secondary-actions, .drawer-tabs { max-width: 312px; gap: 7px; }
+      .drawer-tab { font-size: 12px; padding: 0 8px; }
+      #choices button { font-size: 13.5px; padding: 10px 8px; }
+    }
+
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after {
         animation: none !important;
@@ -2032,7 +2042,8 @@
       <div class="kicker" id="qKicker">1 / 2</div>
       <h1 tabindex="-1" id="prompt"></h1>
       <div id="choices" role="group" aria-labelledby="prompt"></div>
-      <p class="q-bottom-note" id="qHint" style="margin:14px auto 0;max-width:94%;line-height:1.6;"></p>
+      <div class="echo-bar" id="echoBar" role="status" aria-live="polite"></div>
+      <p class="q-bottom-note" id="qHint" style="margin:10px auto 0;max-width:94%;line-height:1.6;color:rgba(214,228,218,0.88);"></p>
 
       <div class="q-bottom">
         <button class="btn-ghost" type="button" id="qPrev">上一题</button>
@@ -2117,7 +2128,7 @@
         <p>壹　滑牌或洗牌，凭直觉先翻开一张图卡（轻触图面可放大，也可点「换一张」）。</p>
         <p>贰　轻点 2 道小问题（均可跳过），帮系统挑出贴合此刻状态的推荐字卡与提醒方向。</p>
         <p>叁　直接点选推荐字卡，或转动罗盘随机抽取（随时可切换全 88 字卡池）。</p>
-        <p>肆　生成高清分享海报。所有计算仅在你本地手机完成，不上传、不收集个人信息。</p>
+        <p>肆　生成高清分享海报，约 12% 概率遇见「稀有 · 拾光」隐藏签。所有计算仅在本地完成，不收集信息。</p>
         <button class="btn-primary" type="button" id="closeGuide">知道了</button>
       </div>
     </div>
@@ -2144,6 +2155,8 @@
       const words = DATA.words && DATA.words.length ? DATA.words : entries.map(function (e) { return e[0]; });
       const cardPools = DATA.cardPools || { I: Array.from({ length: 88 }, function (_, i) { return i + 1; }) };
       const Q_SPECS = DATA.questions || [];
+      const rareEggs = DATA.rareEggs || [];
+      const RARE_RATE = 0.12;
       const FULL_COUNT = 88;
       const FLOW_QS = Q_SPECS.filter(function (q) { return q.id === "q2" || q.id === "q3"; });
       const TOTAL_Q = FLOW_QS.length || 2;
@@ -2320,7 +2333,7 @@
         const w = c.clientWidth;
         const h = c.clientHeight;
         if (!w || !h) return;
-        if (!force && Math.abs(w - lastLandW) < 4 && Math.abs(h - lastLandH) < 4) return;
+        if (!force && Math.abs(w - lastLandW) < 20 && Math.abs(h - lastLandH) < 64) return;
         lastLandW = w;
         lastLandH = h;
 
@@ -2609,7 +2622,18 @@
       let useFullWords = false;
       let pickerShowAll = false;
       let customNote = "";
+      let currentRare = null;
+      let echoTimer = null;
+      let pendingNext = null;
       let poster = { dataUrl: "", blob: null };
+
+      function clearEcho() {
+        clearTimeout(echoTimer);
+        echoTimer = null;
+        pendingNext = null;
+        const bar = $("echoBar");
+        if (bar) { bar.classList.remove("is-visible"); bar.textContent = ""; }
+      }
 
       function getActiveWordPool() {
         if (useFullWords) return entries.map(function (_, i) { return i; });
@@ -2643,6 +2667,7 @@
       }
 
       function resetRound() {
+        clearEcho();
         wordIdx = 0;
         qStep = 0;
         qAnswers = { q1: null, q2: null, q3: null };
@@ -2650,6 +2675,7 @@
         useFullWords = false;
         pickerShowAll = false;
         customNote = "";
+        currentRare = null;
         poster = { dataUrl: "", blob: null };
         if ($("customNoteInput")) $("customNoteInput").value = "";
         if ($("charCount")) $("charCount").textContent = "0 / 60";
@@ -3229,6 +3255,8 @@
         const render = function () {
           const spec = FLOW_QS[qStep];
           if (!spec) { show(2); return; }
+          clearEcho();
+          $("qSkip").disabled = false;
 
           $("qPrev").hidden = qStep === 0;
           const dots = document.querySelectorAll("#qDots .q-dot");
@@ -3256,13 +3284,21 @@
                 busy = true;
                 sfxChoice(qStep);
                 qAnswers[spec.id] = opt;
+                $("qSkip").disabled = true;
                 const btns = choicesEl.querySelectorAll("button");
                 for (let j = 0; j < btns.length; j++) {
                   btns[j].disabled = true;
                   btns[j].classList.toggle("is-selected", btns[j] === b);
                   btns[j].classList.toggle("is-dimmed", btns[j] !== b);
                 }
-                setTimeout(function () {
+                const bar = $("echoBar");
+                if (bar && opt.echo) {
+                  bar.textContent = opt.echo;
+                  bar.classList.add("is-visible");
+                  $("qHint").textContent = "轻点回应可立刻继续";
+                }
+                pendingNext = function () {
+                  clearEcho();
                   busy = false;
                   if (qStep < TOTAL_Q - 1) {
                     qStep += 1;
@@ -3271,7 +3307,8 @@
                     useFullWords = false;
                     show(2);
                   }
-                }, 220);
+                };
+                echoTimer = setTimeout(pendingNext, opt.echo ? 840 : 220);
               };
               return b;
             })
@@ -3289,8 +3326,13 @@
         }
       }
 
+      $("echoBar").onclick = function () {
+        if (pendingNext) pendingNext();
+      };
+
       $("qPrev").onclick = function () {
-        if (busy) return;
+        if (busy && pendingNext) { clearEcho(); busy = false; }
+        else if (busy) return;
         if (qStep > 0) {
           qStep -= 1;
           renderQuestion(true);
@@ -3298,7 +3340,8 @@
       };
 
       $("qSkip").onclick = function () {
-        if (busy) return;
+        clearEcho();
+        busy = false;
         const spec = FLOW_QS[qStep];
         if (spec) qAnswers[spec.id] = null;
         if (qStep < TOTAL_Q - 1) {
@@ -3436,27 +3479,49 @@
           ctx.fill();
         }
 
-        ctx.strokeStyle = "rgba(228, 200, 146, 0.44)";
-        ctx.lineWidth = 2.4;
+        const isRareCard = Boolean(!customNote && currentRare);
+        ctx.strokeStyle = isRareCard ? "rgba(246, 214, 134, 0.84)" : "rgba(228, 200, 146, 0.44)";
+        ctx.lineWidth = isRareCard ? 3.2 : 2.4;
         drawRoundedRect(ctx, 40, 40, W - 80, H - 80, 28);
         ctx.stroke();
 
-        ctx.strokeStyle = "rgba(228, 200, 146, 0.18)";
+        ctx.strokeStyle = isRareCard ? "rgba(246, 214, 134, 0.36)" : "rgba(228, 200, 146, 0.18)";
         ctx.lineWidth = 1.2;
         drawRoundedRect(ctx, 56, 56, W - 112, H - 112, 20);
         ctx.stroke();
 
         // 2. Stately top brand header (44px bold -> ~13.2px on 324px phone!)
-        ctx.fillStyle = "#f9eac9";
+        ctx.fillStyle = isRareCard ? "#ffeab0" : "#f9eac9";
         ctx.font = "600 44px " + serif;
         ctx.textBaseline = "middle";
         drawSpacedText(ctx, "玉瑶司 · 心象卡", W / 2, 118, 12, "center");
+
+        if (isRareCard) {
+          ctx.save();
+          const rbGrad = ctx.createLinearGradient(82, 92, 304, 144);
+          rbGrad.addColorStop(0, "rgba(232, 188, 90, 0.96)");
+          rbGrad.addColorStop(1, "rgba(182, 136, 48, 0.92)");
+          drawRoundedRect(ctx, 78, 92, 224, 52, 26);
+          ctx.fillStyle = rbGrad;
+          ctx.fill();
+          ctx.strokeStyle = "rgba(255, 244, 208, 0.9)";
+          ctx.lineWidth = 1.8;
+          ctx.stroke();
+          ctx.fillStyle = "#261909";
+          ctx.font = "600 24px " + sans;
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText("★ 稀有 · 拾光", 190, 118);
+          ctx.restore();
+        }
 
         // 3. EXACT 3:4 painting (552x736, zero crop!) + large clear word plaque
         const artImg = await loadImageEl(cardUrl(card));
         const entry = entries[wordIdx] || ["", ""];
         const wordText = entry[0] || "";
-        const adviceText = customNote || entry[1] || "";
+        const adviceText = customNote
+          ? customNote
+          : (isRareCard ? (currentRare.title + "\n" + currentRare.action) : (entry[1] || ""));
         const qData = quotes[card - 1] || ["", ""];
         const quoteText = qData[0] || "";
         const quoteSrc = qData[1] || "";
@@ -3580,11 +3645,11 @@
         ctx.lineWidth = 1.6;
         ctx.stroke();
 
-        ctx.fillStyle = "#edd090";
+        ctx.fillStyle = isRareCard ? "#f8dc8c" : "#edd090";
         ctx.font = "600 28px " + sans;
         ctx.textAlign = "left";
         ctx.textBaseline = "middle";
-        const headingTxt = customNote ? "留给自己的一句话" : "当下可做的事";
+        const headingTxt = customNote ? "留给自己的一句话" : (isRareCard ? "隐藏彩蛋 · 约 12% 概率遇见" : "当下可做的事");
         ctx.fillText(headingTxt, panelX + 44, cy + padTop + 14);
 
         ctx.strokeStyle = "rgba(232, 204, 148, 0.42)";
@@ -3614,11 +3679,15 @@
         const nowD = new Date();
         const stampDate = nowD.getFullYear() + "." + String(nowD.getMonth() + 1).padStart(2, "0") + "." + String(nowD.getDate()).padStart(2, "0");
 
-        ctx.fillStyle = "#f6e4b2";
+        ctx.fillStyle = isRareCard ? "#ffeab0" : "#f6e4b2";
         ctx.font = "600 38px " + sans;
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
-        ctx.fillText("我抽到了 " + idStr + "号 ×『" + wordText + "』，你呢？", W / 2, footerDividerY + 52);
+        ctx.fillText(
+          (isRareCard ? "★ 我抽到隐藏签 " : "我抽到了 ") + idStr + "号 ×『" + wordText + "』，你呢？",
+          W / 2,
+          footerDividerY + 52
+        );
 
         ctx.fillStyle = "rgba(220, 234, 224, 0.90)";
         ctx.font = "400 26px " + sans;
@@ -3710,30 +3779,40 @@
         );
       }
 
-      async function generateAndShowResult(isRefresh) {
+      async function generateAndShowResult(isRefresh, rollRare) {
         if (!isRefresh) {
           lastCard = card;
           bumpDailyCount();
         }
+        if (rollRare !== false && (!isRefresh || rollRare === true)) {
+          currentRare = (rareEggs.length && Math.random() < RARE_RATE) ? rareEggs[random(rareEggs.length)] : null;
+        }
+        const isRareNow = Boolean(!customNote && currentRare);
         const idStr = String(card).padStart(2, "0");
         const entry = entries[wordIdx] || ["", ""];
         const wordText = entry[0] || "";
-        const adviceText = customNote || entry[1] || "";
+        const adviceText = customNote
+          ? customNote
+          : (isRareNow ? (currentRare.title + "\n" + currentRare.action) : (entry[1] || ""));
         const qData = quotes[card - 1] || ["", ""];
 
+        $("posterWrap").classList.toggle("is-rare", isRareNow);
         $("readingPairTag").textContent = idStr + "号 × " + wordText;
-        currentChainText = "我抽到了 " + idStr + "号 ×『" + wordText + "』，你抽到几号？ #心象卡 #每日一卡";
+        const rareTag = isRareNow ? "【隐藏签·稀有拾光】" : "";
+        currentChainText = "我抽到了 " + rareTag + idStr + "号 ×『" + wordText + "』，你抽到几号？ #心象卡 #每日一卡";
+        $("btnCopyChain").textContent = isRareNow ? "复制隐藏签接龙" : "复制接龙文案";
 
         const pills = [];
-        if (qAnswers.q1) pills.push("画面：" + qAnswers.q1.label);
-        if (qAnswers.q2) pills.push("习惯：" + qAnswers.q2.label);
-        if (qAnswers.q3) pills.push("常说：" + qAnswers.q3.label);
+        if (isRareNow) pills.push({ text: "★ 稀有 · 拾光", rare: true });
+        if (qAnswers.q1) pills.push({ text: "画面：" + qAnswers.q1.label, rare: false });
+        if (qAnswers.q2) pills.push({ text: "习惯：" + qAnswers.q2.label, rare: false });
+        if (qAnswers.q3) pills.push({ text: "常说：" + qAnswers.q3.label, rare: false });
         setChildren(
           $("summaryStrip"),
-          pills.map(function (t) {
+          pills.map(function (obj) {
             const sp = document.createElement("span");
-            sp.className = "summary-pill";
-            sp.textContent = t;
+            sp.className = obj.rare ? "rare-pill-tag" : "summary-pill";
+            sp.textContent = obj.text;
             return sp;
           })
         );
@@ -3744,9 +3823,9 @@
 
         const pWord = document.createElement("p");
         pWord.className = "is-closing";
-        pWord.textContent = wordText + " · " + (customNote ? "留给自己的一句话" : "当下可做的事");
+        pWord.textContent = wordText + " · " + (customNote ? "留给自己的一句话" : (isRareNow ? "稀有 · 拾光隐藏签" : "当下可做的事"));
         const pAdvice = document.createElement("p");
-        pAdvice.textContent = adviceText;
+        pAdvice.textContent = adviceText.replace(/\n/g, " ");
         setChildren($("readingBody"), [pWord, pAdvice]);
 
         renderWordPickerGrid();
@@ -3764,9 +3843,15 @@
 
         if (!isRefresh) {
           show(6);
-          sfxReveal(false);
+          sfxReveal(isRareNow);
+          if (isRareNow) showToast("★ 触发隐藏签「稀有 · 拾光」");
         } else {
-          showToast("海报已更新");
+          if (rollRare === true && isRareNow) {
+            sfxReveal(true);
+            showToast("★ 触发隐藏签「稀有 · 拾光」");
+          } else {
+            showToast("海报已更新");
+          }
           window.scrollTo({ top: 0, behavior: "smooth" });
         }
       }
@@ -3781,7 +3866,7 @@
         $("customNoteInput").value = "";
         $("charCount").textContent = "0 / 60";
         sfxSlide(wordIdx);
-        generateAndShowResult(true);
+        generateAndShowResult(true, true);
       };
 
       $("btnCopyChain").onclick = function () {
@@ -3806,7 +3891,7 @@
         busy = true;
         this.disabled = true;
         try {
-          await generateAndShowResult(true);
+          await generateAndShowResult(true, false);
         } finally {
           busy = false;
           this.disabled = false;
@@ -3821,7 +3906,7 @@
         busy = true;
         this.disabled = true;
         try {
-          await generateAndShowResult(true);
+          await generateAndShowResult(true, false);
           showToast("已恢复原卡文案");
         } finally {
           busy = false;
