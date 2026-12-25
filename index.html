@@ -2020,17 +2020,16 @@
     </div>
 
     <div class="step" aria-label="步骤进度">
-      <b class="on">壹 · 三问</b><em></em><b>贰 · 图卡</b><em></em><b>叁 · 字卡</b><em></em><b>肆 · 心象</b>
+      <b class="on">壹 · 图卡</b><em></em><b>贰 · 两问</b><em></em><b>叁 · 字卡</b><em></em><b>肆 · 心象</b>
     </div>
 
-    <!-- ==================== STAGE 4: 极简 3 题（决定图卡类别 / 行动方向 / 推荐字卡） ==================== -->
-    <section hidden class="flow-panel" id="questions" aria-label="三题回想">
+    <!-- ==================== STAGE 4: 抽图后轻点 2 问（Q2 行动方向 / Q3 推荐字卡） ==================== -->
+    <section hidden class="flow-panel" id="questions" aria-label="两题轻问">
       <div class="q-dots" id="qDots" aria-hidden="true">
         <span class="q-dot" data-q="0"></span>
         <span class="q-dot" data-q="1"></span>
-        <span class="q-dot" data-q="2"></span>
       </div>
-      <div class="kicker" id="qKicker">1 / 3</div>
+      <div class="kicker" id="qKicker">1 / 2</div>
       <h1 tabindex="-1" id="prompt"></h1>
       <div id="choices" role="group" aria-labelledby="prompt"></div>
       <p class="q-bottom-note" id="qHint" style="margin:14px auto 0;max-width:94%;line-height:1.6;"></p>
@@ -2115,8 +2114,8 @@
     <div class="modal-overlay" id="guideModal" role="dialog" aria-modal="true" aria-label="玩法说明">
       <div class="modal-box">
         <h2>玩法说明</h2>
-        <p>壹　先答 3 道轻问题（均可跳过），帮系统筛出相近的图卡类别与推荐字卡。</p>
-        <p>贰　洗牌或滑牌，从筛选后的图卡池抽一张（随时可切回全部 88 张），轻触图面可放大。</p>
+        <p>壹　滑牌或洗牌，凭直觉先翻开一张图卡（轻触图面可放大，也可点「换一张」）。</p>
+        <p>贰　轻点 2 道小问题（均可跳过），帮系统挑出贴合此刻状态的推荐字卡与提醒方向。</p>
         <p>叁　直接点选推荐字卡，或转动罗盘随机抽取（随时可切换全 88 字卡池）。</p>
         <p>肆　生成高清分享海报。所有计算仅在你本地手机完成，不上传、不收集个人信息。</p>
         <button class="btn-primary" type="button" id="closeGuide">知道了</button>
@@ -2146,7 +2145,8 @@
       const cardPools = DATA.cardPools || { I: Array.from({ length: 88 }, function (_, i) { return i + 1; }) };
       const Q_SPECS = DATA.questions || [];
       const FULL_COUNT = 88;
-      const TOTAL_Q = 3;
+      const FLOW_QS = Q_SPECS.filter(function (q) { return q.id === "q2" || q.id === "q3"; });
+      const TOTAL_Q = FLOW_QS.length || 2;
 
       const $ = function (id) { return document.getElementById(id); };
       const main = document.querySelector("main");
@@ -2596,8 +2596,8 @@
       /* ==================== 4. APP STATE ==================== */
       let deck = [];
       let index = 0;
-      // phase: 4=minimal 3 Qs, 0=filtered fan, 1=flipped art, 2=word select/compass, 3=word landed, 6=poster result
-      let phase = 4;
+      // phase: 0=full 88 fan (first!), 1=flipped art, 4=Q2+Q3, 2=word select/compass, 3=word landed, 6=poster result
+      let phase = 0;
       let busy = false;
       let card = 0;
       let lastCard = 0;
@@ -2605,7 +2605,7 @@
       let seenCards = new Set();
       let qStep = 0;
       let qAnswers = { q1: null, q2: null, q3: null };
-      let useFullDeck = false;
+      let useFullDeck = true;
       let useFullWords = false;
       let pickerShowAll = false;
       let customNote = "";
@@ -2646,7 +2646,7 @@
         wordIdx = 0;
         qStep = 0;
         qAnswers = { q1: null, q2: null, q3: null };
-        useFullDeck = false;
+        useFullDeck = true;
         useFullWords = false;
         pickerShowAll = false;
         customNote = "";
@@ -3224,11 +3224,11 @@
         }
       };
 
-      /* ==================== 9. MINIMAL 3 QUESTIONS (DRIVES CARD & WORD POOLS, ZERO GUA NAMES) ==================== */
+      /* ==================== 9. 2 QUESTIONS AFTER CARD DRAW (Q2 行动方向 / Q3 推荐字卡) ==================== */
       function renderQuestion(animateSwitch) {
         const render = function () {
-          const spec = Q_SPECS[qStep];
-          if (!spec) { mix(); show(0); return; }
+          const spec = FLOW_QS[qStep];
+          if (!spec) { show(2); return; }
 
           $("qPrev").hidden = qStep === 0;
           const dots = document.querySelectorAll("#qDots .q-dot");
@@ -3268,12 +3268,10 @@
                     qStep += 1;
                     renderQuestion(true);
                   } else {
-                    useFullDeck = !(qAnswers.q1 && qAnswers.q1.key && qAnswers.q1.key !== "I");
                     useFullWords = false;
-                    mix();
-                    show(0);
+                    show(2);
                   }
-                }, 240);
+                }, 220);
               };
               return b;
             })
@@ -3301,16 +3299,14 @@
 
       $("qSkip").onclick = function () {
         if (busy) return;
-        const spec = Q_SPECS[qStep];
+        const spec = FLOW_QS[qStep];
         if (spec) qAnswers[spec.id] = null;
         if (qStep < TOTAL_Q - 1) {
           qStep += 1;
           renderQuestion(true);
         } else {
-          useFullDeck = !(qAnswers.q1 && qAnswers.q1.key && qAnswers.q1.key !== "I");
           useFullWords = false;
-          mix();
-          show(0);
+          show(2);
         }
       };
 
@@ -3947,7 +3943,8 @@
         current = null;
         seenCards.clear();
         card = 0;
-        show(4);
+        mix();
+        show(0);
       };
 
       function setActiveDrawer(which) {
@@ -4032,15 +4029,15 @@
 
         $("title").textContent = ["心象卡", "你的图卡", "选取字卡", "你的字卡"][p];
         $("sub").textContent = [
-          "滑牌或洗牌，凭直觉翻开一张图卡",
+          "心里想着最近的一件事，滑牌先抽一张图",
           "轻触画面可放大细看，也可点击「换一张」",
           "可直接点下方推荐字卡，或转动罗盘随机抽",
           "图与词已就位，展开你的心象海报"
         ][p];
-        go.textContent = ["确认抽卡", "下一步 · 选字卡", "转动罗盘抽词", "查看心象海报"][p];
+        go.textContent = ["确认抽卡", "下一步 · 轻问挑词", "转动罗盘抽词", "查看心象海报"][p];
 
         const stepEls = document.querySelectorAll(".step b");
-        const stepMap = [1, 1, 2, 2];
+        const stepMap = [0, 0, 2, 2];
         for (let i = 0; i < stepEls.length; i++) {
           stepEls[i].classList.toggle("on", i === stepMap[p]);
         }
@@ -4094,7 +4091,7 @@
           return;
         }
 
-        if (phase === 1) { show(2); return; }
+        if (phase === 1) { qStep = 0; show(4); return; }
         if (phase === 3) { generateAndShowResult(false); return; }
 
         const pool = getActiveWordPool();
@@ -4140,12 +4137,18 @@
       go.onclick = function () { advance(null); };
 
       /* ==================== 14. BOOT ==================== */
+      mix();
+      buildCardPool();
       landscape(true);
-      show(4);
+      show(0);
 
-      bakeBrandAndBack(function () {
+      bakeBrandAndBack(function (src) {
+        for (let i = 0; i < poolSlots.length; i++) {
+          const img = poolSlots[i].querySelector(".card-back-img");
+          if (img) img.src = src;
+        }
         const flipBackImg = solo.querySelector(".flip-face--back .card-back-img");
-        if (flipBackImg) flipBackImg.src = bakedCardBackSrc;
+        if (flipBackImg) flipBackImg.src = src;
       });
 
       let resizeTimer = null;
