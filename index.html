@@ -2,26 +2,23 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
   <meta name="theme-color" content="#07151b" />
   <title>玉瑶司 · OH 心象卡</title>
   <style>
     :root {
       --bg-deep: #061116;
       --bg-mid: #0d242a;
-      --bg-jade: #1b4344;
       --jade-core: #4d6b4f;
       --jade-light: #64896a;
-      --jade-pale: #b7cdb8;
       --gold-bright: #f5deb0;
       --gold-warm: #e4c07a;
       --gold-line: rgba(218, 192, 138, 0.44);
-      --gold-soft: rgba(218, 192, 138, 0.22);
       --ivory-title: #fff0ce;
       --ivory-text: #ebe3cf;
       --ivory-muted: #b6c8bf;
-      --surface-ink: rgba(9, 28, 32, 0.84);
-      --surface-card: rgba(11, 34, 38, 0.82);
+      --surface-ink: rgba(9, 28, 32, 0.90);
+      --surface-card: rgba(11, 34, 38, 0.92);
       --ease-apple: cubic-bezier(0.22, 0.82, 0.28, 1);
       --font-serif: "Songti SC", "STSong", "Noto Serif CJK SC", "Source Han Serif SC", SimSun, serif;
       --font-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
@@ -41,6 +38,8 @@
       font-family: var(--font-serif);
       -webkit-font-smoothing: antialiased;
       user-select: none;
+      -webkit-user-select: none;
+      overscroll-behavior-y: none;
       scrollbar-width: none;
       -ms-overflow-style: none;
     }
@@ -55,29 +54,34 @@
       position: relative;
       isolation: isolate;
       overflow: hidden;
+      height: 100vh;
       height: 100svh;
-      min-height: 640px;
+      min-height: 600px;
       --w: min(16vw, 21.8vh, 212px);
       text-align: center;
       background:
-        radial-gradient(ellipse 84% 62% at 50% 48%, rgba(34, 84, 82, 0.72) 0%, rgba(14, 42, 48, 0.86) 46%, rgba(7, 22, 28, 0.96) 78%, #050f14 100%);
+        radial-gradient(ellipse 84% 62% at 50% 48%, rgba(34, 84, 82, 0.72) 0%, rgba(14, 42, 48, 0.88) 46%, rgba(7, 22, 28, 0.97) 78%, #050f14 100%);
     }
 
-    /* Feathered atmospheric mist overlay (static when idle, zero GPU churn) */
+    /* Static atmospheric mist (zero GPU churn when idle) */
     .bg-mist {
       position: absolute;
-      inset: 0;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      left: 0;
       z-index: -1;
       pointer-events: none;
       background:
-        radial-gradient(ellipse 68% 42% at 50% 18%, rgba(118, 166, 134, 0.12) 0%, transparent 70%),
-        radial-gradient(ellipse 76% 48% at 50% 60%, rgba(95, 130, 99, 0.14) 0%, transparent 72%),
+        radial-gradient(ellipse 68% 42% at 50% 18%, rgba(118, 166, 134, 0.11) 0%, transparent 70%),
+        radial-gradient(ellipse 76% 48% at 50% 60%, rgba(95, 130, 99, 0.13) 0%, transparent 72%),
         radial-gradient(ellipse 56% 28% at 50% 94%, rgba(224, 192, 122, 0.08) 0%, transparent 74%);
     }
 
     canvas#land {
       position: absolute;
-      inset: 0;
+      top: 0;
+      left: 0;
       width: 100%;
       height: 100%;
       z-index: -2;
@@ -96,7 +100,8 @@
       left: 0;
       width: 100%;
       z-index: 20;
-      padding: max(14px, env(safe-area-inset-top)) 4.5% 12px;
+      padding: 14px 4.5% 12px;
+      padding-top: max(14px, env(safe-area-inset-top));
       justify-content: space-between;
     }
 
@@ -108,7 +113,7 @@
       cursor: pointer;
       touch-action: manipulation;
       padding: 0;
-      transition: transform 180ms var(--ease-apple), opacity 180ms ease;
+      transition: transform 160ms var(--ease-apple), opacity 160ms ease;
     }
 
     button:focus-visible {
@@ -120,17 +125,6 @@
       transform: scale(0.97);
     }
 
-    .logo {
-      background-color: #e6c481;
-      background-size: 147%;
-      background-position: 50% 14%;
-      background-repeat: no-repeat;
-      filter: contrast(1.22) saturate(1.55) brightness(0.92);
-      mix-blend-mode: screen;
-      display: block;
-      clip-path: inset(0 0 5% 0);
-    }
-
     .brand {
       display: flex;
       align-items: center;
@@ -138,34 +132,35 @@
       font-size: 20px;
       letter-spacing: 0.22em;
       color: var(--ivory-title);
-      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.55);
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
     }
 
-    .brand i {
-      width: 40px;
-      height: 40px;
+    .brand-logo {
+      width: 38px;
+      height: 38px;
+      object-fit: contain;
+      display: block;
     }
 
     .tools {
       gap: 10px;
     }
 
-    /* >=44px touch targets for top utility buttons */
     .round {
       width: 44px;
       height: 44px;
       border-radius: 50%;
       border: 1px solid rgba(218, 192, 138, 0.44);
-      background: rgba(8, 25, 30, 0.62);
-      display: grid;
-      place-items: center;
+      background: rgba(8, 25, 30, 0.72);
+      display: flex;
+      align-items: center;
+      justify-content: center;
       color: var(--gold-bright);
-      box-shadow: inset 0 1px 0 rgba(255, 244, 212, 0.14), 0 4px 12px rgba(0, 0, 0, 0.28);
     }
 
     .round:hover {
       border-color: rgba(245, 222, 176, 0.78);
-      background: rgba(24, 58, 56, 0.78);
+      background: rgba(24, 58, 56, 0.85);
     }
 
     svg {
@@ -182,8 +177,8 @@
       stroke-linecap: round;
     }
 
-    /* ==================== UNIFIED JADE-GOLD CAPSULE BUTTONS ==================== */
-    /* backdrop-filter #1 of 3 */
+    /* ==================== LIGHTWEIGHT JADE-GOLD CAPSULE BUTTONS ==================== */
+    /* Zero backdrop-filter on mobile/low-end GPUs for locked 60fps */
     .btn-primary {
       position: relative;
       display: inline-flex;
@@ -197,9 +192,9 @@
       border: 1px solid rgba(238, 214, 160, 0.76);
       background: linear-gradient(
         180deg,
-        rgba(96, 138, 108, 0.92) 0%,
-        rgba(64, 98, 76, 0.94) 52%,
-        rgba(42, 70, 56, 0.96) 100%
+        rgba(96, 138, 108, 0.96) 0%,
+        rgba(62, 96, 74, 0.97) 54%,
+        rgba(40, 68, 54, 0.98) 100%
       );
       color: #fbf3de;
       font-family: var(--font-serif);
@@ -207,28 +202,18 @@
       font-weight: 500;
       letter-spacing: 0.18em;
       text-indent: 0.18em;
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
       box-shadow:
         inset 0 1px 0 rgba(255, 246, 218, 0.34),
-        inset 0 0 0 3px rgba(10, 26, 22, 0.28),
-        inset 0 0 0 4px rgba(235, 209, 152, 0.24),
-        0 10px 26px rgba(0, 0, 0, 0.45),
-        0 0 24px rgba(112, 160, 120, 0.24);
+        inset 0 0 0 3px rgba(10, 26, 22, 0.24),
+        0 8px 20px rgba(0, 0, 0, 0.42);
     }
 
     .btn-primary:hover:not(:disabled) {
       border-color: rgba(250, 232, 186, 0.94);
-      box-shadow:
-        inset 0 1px 0 rgba(255, 248, 226, 0.44),
-        inset 0 0 0 3px rgba(10, 26, 22, 0.24),
-        inset 0 0 0 4px rgba(244, 220, 166, 0.36),
-        0 12px 28px rgba(0, 0, 0, 0.5),
-        0 0 30px rgba(154, 198, 150, 0.34);
     }
 
     .btn-primary:disabled {
-      opacity: 0.46;
+      opacity: 0.45;
       cursor: default;
       box-shadow: none;
     }
@@ -239,24 +224,22 @@
       justify-content: center;
       gap: 8px;
       height: 50px;
-      min-width: 122px;
+      min-width: 120px;
       padding: 0 20px;
       border-radius: 999px;
       border: 1px solid rgba(214, 188, 134, 0.48);
-      background: rgba(9, 29, 34, 0.82);
+      background: rgba(9, 29, 34, 0.88);
       color: var(--ivory-text);
       font-family: var(--font-serif);
       font-size: 15.5px;
       letter-spacing: 0.14em;
       text-indent: 0.14em;
-      box-shadow:
-        inset 0 1px 0 rgba(255, 244, 212, 0.12),
-        0 8px 20px rgba(0, 0, 0, 0.34);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.32);
     }
 
     .btn-secondary:hover:not(:disabled) {
       border-color: rgba(242, 218, 166, 0.78);
-      background: rgba(22, 54, 54, 0.88);
+      background: rgba(22, 54, 54, 0.92);
       color: #fff6e0;
     }
 
@@ -287,75 +270,76 @@
     /* ==================== DRAW STAGE ==================== */
     .intro {
       position: absolute;
-      top: max(76px, 10.2%);
+      top: max(74px, 10%);
       left: 0;
       width: 100%;
       padding: 0 20px;
-      transition: opacity 240ms ease, transform 260ms var(--ease-apple);
     }
 
     .moon {
       margin: auto;
-      width: 186px;
+      width: 184px;
       height: 34px;
       overflow: visible;
-      filter: drop-shadow(0 0 10px rgba(255, 202, 114, 0.38));
     }
 
     h1 {
       font-weight: 500;
-      font-size: clamp(34px, 5.4vh, 58px);
+      font-size: clamp(32px, 5.2vh, 56px);
       letter-spacing: 0.2em;
       text-indent: 0.2em;
       line-height: 1.38;
-      margin: 1vh 0 0.8vh;
+      margin: 1vh 0 0.7vh;
       color: var(--ivory-title);
-      text-shadow: 0 2px 22px rgba(244, 204, 128, 0.34);
+      text-shadow: 0 2px 18px rgba(244, 204, 128, 0.28);
     }
 
     .sub {
       color: #cad9d0;
       font-family: var(--font-sans);
-      letter-spacing: 0.14em;
-      font-size: clamp(13.5px, 1.75vh, 17px);
+      letter-spacing: 0.12em;
+      font-size: clamp(13.5px, 1.7vh, 17px);
       min-height: 22px;
     }
 
     #stage {
       position: absolute;
-      inset: 31% 0 23%;
+      top: 31%;
+      right: 0;
+      bottom: 23%;
+      left: 0;
       touch-action: pan-y;
       cursor: grab;
       perspective: 1100px;
     }
 
-    /* Roving feathered jade-gold aura flowing behind the 88-card fan */
+    /* Roving jade-gold aura (single lightweight compositor layer) */
     .fan-aura-flow {
       position: absolute;
       left: 50%;
       top: 50%;
-      width: min(92vw, 460px);
-      height: min(46vh, 380px);
-      margin-left: calc(min(92vw, 460px) / -2);
-      margin-top: calc(min(46vh, 380px) / -2);
+      width: min(88vw, 440px);
+      height: min(44vh, 360px);
+      margin-left: calc(min(88vw, 440px) / -2);
+      margin-top: calc(min(44vh, 360px) / -2);
       pointer-events: none;
       z-index: 0;
       background:
-        radial-gradient(ellipse 56% 52% at 50% 48%, rgba(138, 188, 148, 0.34) 0%, rgba(77, 107, 79, 0.16) 44%, transparent 72%),
-        radial-gradient(ellipse 36% 28% at 58% 30%, rgba(244, 218, 158, 0.30) 0%, transparent 70%);
-      opacity: 0.86;
+        radial-gradient(ellipse 56% 52% at 50% 48%, rgba(138, 188, 148, 0.34) 0%, rgba(77, 107, 79, 0.15) 44%, transparent 72%),
+        radial-gradient(ellipse 36% 28% at 58% 30%, rgba(244, 218, 158, 0.28) 0%, transparent 70%);
+      opacity: 0.85;
       transform: translate3d(0, 0, 0) scale(1);
-      transition: transform 340ms var(--ease-apple), opacity 280ms ease;
+      transition: transform 320ms var(--ease-apple), opacity 260ms ease;
     }
 
     .fan-aura-flow.is-gathering {
       opacity: 1;
-      transform: translate3d(0, -14px, 0) scale(1.18);
-      transition: transform 350ms var(--ease-apple), opacity 320ms ease;
+      transform: translate3d(0, -14px, 0) scale(1.16);
+      transition: transform 350ms var(--ease-apple), opacity 300ms ease;
     }
 
     .fan-aura-flow.is-dim {
-      opacity: 0.45;
+      opacity: 0.42;
       transform: translate3d(0, 0, 0) scale(0.95);
     }
 
@@ -368,127 +352,122 @@
       z-index: 2;
     }
 
+    /* Pooled lightweight bitmap card (1 image node instead of 245 live SVG paths) */
     .card {
       position: absolute;
       width: var(--w);
-      aspect-ratio: 3 / 5;
+      height: calc(var(--w) * 1.6667);
       left: 0;
       top: 0;
-      transform: translate(-50%, -50%) translate(var(--x), var(--y)) rotate(var(--a));
-      transition:
-        transform 400ms var(--ease-apple),
-        opacity 300ms ease,
-        box-shadow 320ms ease;
-      box-shadow: 0 10px 22px rgba(0, 0, 0, 0.62);
+      transform: translate3d(-50%, -50%, 0) translate3d(var(--x, 0px), var(--y, 0px), 0) rotate(var(--a, 0deg));
+      transition: transform 360ms var(--ease-apple), opacity 260ms ease;
+      box-shadow: 0 10px 20px rgba(0, 0, 0, 0.58);
       border-radius: calc(var(--w) * 0.062);
-      background: radial-gradient(ellipse at 50% 44%, #1a2d2e 0%, #0a1418 78%);
+      background: #0d1c20;
       overflow: hidden;
       border: 1px solid rgba(212, 174, 104, 0.82);
-      color: #e7c181;
+    }
+
+    /* Promote GPU layers ONLY while animating/dragging, release when idle */
+    #fan.is-anim .card,
+    #fan.mixing .card,
+    #fan.is-drawing .card {
       will-change: transform, opacity;
     }
 
-    .card svg {
+    .card-back-img {
+      display: block;
       width: 100%;
       height: 100%;
+      object-fit: cover;
+      pointer-events: none;
+      -webkit-user-drag: none;
     }
 
-    .card i.logo {
-      position: absolute;
-      left: 27%;
-      top: 36%;
-      width: 46%;
-      aspect-ratio: 1;
-    }
-
-    /* Diagonal warm jade-gold sheen sweep on selection & draw */
     .card-sheen {
       position: absolute;
-      inset: -12% -65%;
+      top: -12%;
+      right: -65%;
+      bottom: -12%;
+      left: -65%;
       pointer-events: none;
       background: linear-gradient(
         112deg,
-        transparent 30%,
-        rgba(248, 232, 186, 0.28) 47%,
-        rgba(154, 212, 166, 0.24) 54%,
+        transparent 32%,
+        rgba(248, 232, 186, 0.28) 48%,
+        rgba(154, 212, 166, 0.22) 55%,
         transparent 70%
       );
       opacity: 0;
-      transform: translate3d(-120%, 0, 0);
+      transform: translate3d(-115%, 0, 0);
     }
 
     .card-sheen.is-sweeping {
       opacity: 1;
-      transform: translate3d(120%, 0, 0);
-      transition: transform 520ms var(--ease-apple), opacity 520ms ease-out;
+      transform: translate3d(115%, 0, 0);
+      transition: transform 480ms var(--ease-apple), opacity 480ms ease-out;
     }
 
-    .card.active, .single {
+    .card.active {
+      border-color: rgba(248, 222, 162, 0.96);
       box-shadow:
-        0 0 0 1.5px rgba(244, 214, 152, 0.92),
-        0 0 28px rgba(132, 184, 144, 0.34),
-        0 0 42px rgba(240, 200, 118, 0.32),
-        0 18px 38px rgba(0, 0, 0, 0.72);
+        0 0 0 1.5px rgba(244, 214, 152, 0.86),
+        0 14px 32px rgba(0, 0, 0, 0.68),
+        0 0 26px rgba(232, 198, 126, 0.28);
     }
 
     .card.is-hovered {
       z-index: 65 !important;
       opacity: 1 !important;
-      transform: translate(-50%, -50%) translate(var(--x), calc(var(--y) - 22px)) rotate(var(--a)) scale(1.05);
+      border-color: rgba(252, 230, 174, 0.96);
+      transform: translate3d(-50%, -50%, 0) translate3d(var(--x, 0px), calc(var(--y, 0px) - 22px), 0) rotate(var(--a, 0deg)) scale(1.05);
       box-shadow:
-        0 0 0 1.8px rgba(250, 226, 170, 0.95),
-        0 0 32px rgba(144, 200, 156, 0.42),
-        0 0 46px rgba(244, 208, 128, 0.38),
-        0 20px 42px rgba(0, 0, 0, 0.76);
+        0 0 0 1.5px rgba(250, 226, 170, 0.92),
+        0 16px 34px rgba(0, 0, 0, 0.72),
+        0 0 28px rgba(144, 200, 156, 0.34);
     }
 
-    #fan.has-hover .card.active:not(.is-hovered) {
-      transform: translate(-50%, -50%) translate(var(--x), calc(var(--y) + 10px)) rotate(var(--a)) scale(0.98);
-      box-shadow: 0 10px 22px rgba(0, 0, 0, 0.62);
+    #fan.has-hover .card.active {
+      transform: translate3d(-50%, -50%, 0) translate3d(var(--x, 0px), calc(var(--y, 0px) + 10px), 0) rotate(var(--a, 0deg)) scale(0.98);
+      box-shadow: 0 10px 20px rgba(0, 0, 0, 0.58);
       opacity: 0.86 !important;
+    }
+
+    #fan.has-hover .card.active.is-hovered {
+      transform: translate3d(-50%, -50%, 0) translate3d(var(--x, 0px), calc(var(--y, 0px) - 22px), 0) rotate(var(--a, 0deg)) scale(1.05);
+      opacity: 1 !important;
     }
 
     /* 0.36s tactile pull-out & pre-flip flight before 3D reveal */
     #fan.is-drawing .card.is-picked {
       z-index: 90 !important;
       opacity: 1 !important;
-      transform: translate(-50%, -50%) translate(0, -48px) rotate(0deg) scale(1.11) rotateY(-18deg);
+      border-color: rgba(252, 234, 184, 0.98);
+      transform: translate3d(-50%, -50%, 0) translate3d(0, -46px, 0) rotate(0deg) scale(1.10) rotateY(-18deg);
       box-shadow:
-        0 0 0 2px rgba(252, 234, 184, 0.96),
-        0 0 46px rgba(154, 212, 166, 0.50),
-        0 0 68px rgba(244, 208, 128, 0.46),
-        0 28px 54px rgba(0, 0, 0, 0.80);
-      transition: transform 360ms var(--ease-apple), box-shadow 360ms ease;
+        0 0 0 2px rgba(252, 234, 184, 0.92),
+        0 22px 44px rgba(0, 0, 0, 0.76),
+        0 0 34px rgba(244, 208, 128, 0.36);
+      transition: transform 350ms var(--ease-apple);
     }
 
     #fan.is-drawing .card.is-dismissed {
       opacity: 0 !important;
-      transform: translate(-50%, -50%) translate(var(--x), calc(var(--y) + 42px)) rotate(var(--a)) scale(0.88);
-      transition: transform 320ms var(--ease-apple), opacity 250ms ease;
+      transform: translate3d(-50%, -50%, 0) translate3d(var(--x, 0px), calc(var(--y, 0px) + 40px), 0) rotate(var(--a, 0deg)) scale(0.88);
+      transition: transform 300ms var(--ease-apple), opacity 240ms ease;
     }
 
     .mixing .card {
-      transition: none;
+      transition: none !important;
       pointer-events: none;
-      will-change: transform;
-    }
-
-    .mixing .card::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(115deg, transparent 31%, #f6bc5233 44%, #fff2ba99 50%, transparent 65%);
-      transform: translateX(-155%);
-      animation: gild 0.65s 1.48s ease-out forwards;
-    }
-
-    @keyframes gild {
-      to { transform: translateX(155%); }
     }
 
     .magic {
       position: absolute;
-      inset: 0;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      left: 0;
       pointer-events: none;
       color: #ffe29b;
       z-index: 30;
@@ -496,11 +475,13 @@
 
     .magic svg {
       position: absolute;
-      inset: 0;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      left: 0;
       margin: auto;
-      width: min(92vw, calc(var(--w) * 2.24));
+      width: min(90vw, calc(var(--w) * 2.2));
       height: auto;
-      filter: drop-shadow(0 0 6px #ffae30);
     }
 
     .magic i, .flare {
@@ -509,9 +490,8 @@
       top: 50%;
       z-index: 55;
       background: #fff4cd;
-      box-shadow: 0 0 6px #ffc76f, 0 0 16px #ffae43;
-      border-radius: 100%;
-      width: 7px;
+      border-radius: 50%;
+      width: 6px;
       height: 2px;
     }
 
@@ -523,20 +503,17 @@
     .flare {
       width: 100%;
       left: 0;
-      height: 3px;
+      height: 2px;
       background: linear-gradient(90deg, transparent, #fff7cd, transparent);
-      box-shadow: 0 0 21px 5px #ffbd5077;
     }
 
-    /* Fine-tune left/right nav arrows (>=44px) */
+    /* Fine-tune left/right nav arrows + deck counter */
     nav {
       position: absolute;
-      top: 75.8%;
+      top: 75.5%;
       left: 0;
       width: 100%;
-      gap: 18px;
-      font: 17px Georgia, serif;
-      letter-spacing: 2px;
+      gap: 14px;
       z-index: 10;
     }
 
@@ -544,23 +521,18 @@
       width: 44px;
       height: 44px;
       border-radius: 50%;
-      font-size: 26px;
-      font-weight: 200;
+      font: 200 26px Georgia, serif;
       color: var(--gold-bright);
-      display: grid;
-      place-items: center;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
 
     nav button:hover {
       background: rgba(245, 222, 176, 0.08);
     }
 
-    nav::before {
-      display: none;
-    }
-
     .deck-counter {
-      order: 1;
       min-width: 68px;
       font-family: var(--font-sans);
       font-size: 12.5px;
@@ -569,16 +541,12 @@
       text-align: center;
     }
 
-    #next {
-      order: 2;
-    }
-
     .actions {
       position: absolute;
-      top: 84%;
+      top: 83.6%;
       left: 0;
       width: 100%;
-      gap: 14px;
+      gap: 12px;
       padding: 0 18px;
       z-index: 12;
     }
@@ -587,11 +555,12 @@
       position: absolute;
       left: 0;
       width: 100%;
+      bottom: 14px;
       bottom: max(14px, env(safe-area-inset-bottom));
       font-size: 12.5px;
-      letter-spacing: 0.22em;
+      letter-spacing: 0.2em;
       color: #8ea59f;
-      gap: 12px;
+      gap: 10px;
       z-index: 10;
     }
 
@@ -605,7 +574,7 @@
     }
 
     .step em {
-      width: 36px;
+      width: 34px;
       height: 1px;
       background: rgba(231, 206, 139, 0.34);
     }
@@ -613,42 +582,51 @@
     /* ==================== TRUE 3D DOUBLE-SIDED FLIP REVEAL ==================== */
     #solo {
       position: absolute;
-      inset: 0;
-      display: grid;
-      place-items: center;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
       pointer-events: none;
       z-index: 4;
     }
 
     .reveal-wrap {
       position: relative;
-      display: grid;
-      place-items: center;
+      display: flex;
+      align-items: center;
+      justify-content: center;
       pointer-events: auto;
     }
 
     .reveal-halo {
       position: absolute;
-      inset: -34px;
+      top: -32px;
+      right: -32px;
+      bottom: -32px;
+      left: -32px;
       border-radius: 28px;
       pointer-events: none;
       background:
-        radial-gradient(ellipse 64% 58% at 50% 48%, rgba(146, 198, 156, 0.42) 0%, rgba(77, 107, 79, 0.18) 44%, transparent 74%),
-        radial-gradient(ellipse 36% 26% at 62% 24%, rgba(244, 218, 158, 0.34) 0%, transparent 72%);
+        radial-gradient(ellipse 64% 58% at 50% 48%, rgba(146, 198, 156, 0.38) 0%, rgba(77, 107, 79, 0.16) 44%, transparent 74%),
+        radial-gradient(ellipse 36% 26% at 62% 24%, rgba(244, 218, 158, 0.30) 0%, transparent 72%);
       opacity: 0.45;
       transform: scale(0.95);
-      transition: opacity 420ms var(--ease-apple), transform 460ms var(--ease-apple);
+      transition: opacity 400ms var(--ease-apple), transform 440ms var(--ease-apple);
     }
 
     .reveal-halo.is-burst {
-      opacity: 0.96;
-      transform: scale(1.12);
+      opacity: 0.94;
+      transform: scale(1.1);
     }
 
     .flip-scene {
-      perspective: 1200px;
-      width: min(64vw, 250px, calc(38.5svh * 0.667));
-      aspect-ratio: 2 / 3;
+      perspective: 1100px;
+      --fw: min(62vw, 246px, calc(38vh * 0.667));
+      width: var(--fw);
+      height: calc(var(--fw) * 1.5);
       cursor: zoom-in;
       border: 0;
       background: none;
@@ -660,43 +638,35 @@
       width: 100%;
       height: 100%;
       transform-style: preserve-3d;
-      transform: translateY(-22px) rotateY(-18deg) scale(1.06);
-      transition: transform 740ms cubic-bezier(0.2, 0.85, 0.26, 1);
+      transform: translate3d(0, -22px, 0) rotateY(-18deg) scale(1.06);
+      transition: transform 720ms cubic-bezier(0.2, 0.85, 0.26, 1);
+      will-change: transform;
     }
 
     .flip-card.is-flipped {
-      transform: translateY(0) rotateY(180deg) scale(1);
+      transform: translate3d(0, 0, 0) rotateY(180deg) scale(1);
+    }
+
+    .flip-card.is-settled {
+      will-change: auto;
     }
 
     .flip-face {
       position: absolute;
-      inset: 0;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      left: 0;
       border-radius: 13px;
       overflow: hidden;
       backface-visibility: hidden;
       -webkit-backface-visibility: hidden;
       border: 1.5px solid rgba(228, 196, 134, 0.78);
-      box-shadow:
-        0 18px 42px rgba(0, 0, 0, 0.68),
-        0 0 28px rgba(114, 166, 128, 0.24);
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.64);
     }
 
     .flip-face--back {
-      background: radial-gradient(ellipse at 50% 44%, #1a2d2e 0%, #0a1418 78%);
-      color: #e7c181;
-    }
-
-    .flip-face--back svg {
-      width: 100%;
-      height: 100%;
-    }
-
-    .flip-face--back i.logo {
-      position: absolute;
-      left: 27%;
-      top: 36%;
-      width: 46%;
-      aspect-ratio: 1;
+      background: #0d1c20;
     }
 
     .flip-face--front {
@@ -707,9 +677,12 @@
     .flip-face--front::after {
       content: "";
       position: absolute;
-      inset: 7px;
+      top: 7px;
+      right: 7px;
+      bottom: 7px;
+      left: 7px;
       border-radius: 8px;
-      border: 1px solid rgba(232, 206, 152, 0.26);
+      border: 1px solid rgba(232, 206, 152, 0.24);
       pointer-events: none;
     }
 
@@ -719,7 +692,7 @@
       height: 100%;
       object-fit: cover;
       opacity: 0;
-      transition: opacity 280ms ease;
+      transition: opacity 240ms ease;
     }
 
     .flip-face--front img.is-loaded {
@@ -728,10 +701,14 @@
 
     .flip-fallback {
       position: absolute;
-      inset: 0;
-      display: grid;
-      place-items: center;
-      align-content: center;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
       gap: 8px;
       background: radial-gradient(ellipse, #163034, #09171b 78%);
       color: var(--gold-bright);
@@ -753,41 +730,46 @@
       color: var(--ivory-text);
     }
 
-    /* ==================== WORD ORBIT COMPASS ==================== */
+    /* ==================== WORD ORBIT COMPASS (STATIC WHEN IDLE!) ==================== */
     .orbit {
-      width: min(37svh, 76vw, 310px);
-      aspect-ratio: 1;
+      --ow: min(36vh, 74vw, 300px);
+      width: var(--ow);
+      height: var(--ow);
       position: relative;
-      display: grid;
-      place-items: center;
-      animation: fadeUp 320ms var(--ease-apple);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: fadeUp 300ms var(--ease-apple);
     }
 
     @keyframes fadeUp {
-      from { opacity: 0; transform: translateY(10px) scale(0.96); }
-      to { opacity: 1; transform: translateY(0) scale(1); }
+      from { opacity: 0; transform: translate3d(0, 10px, 0) scale(0.96); }
+      to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
     }
 
     .orbit::before {
       content: "";
       position: absolute;
-      inset: 8%;
+      top: 8%;
+      right: 8%;
+      bottom: 8%;
+      left: 8%;
       border-radius: 50%;
       background: radial-gradient(circle, rgba(112, 164, 128, 0.22) 0%, rgba(230, 198, 134, 0.08) 48%, transparent 74%);
       pointer-events: none;
     }
 
+    /* Static when idle! Only rotates during active .rolling draw to save mobile GPU/battery */
     .orbit svg {
       position: absolute;
       width: 100%;
       height: 100%;
       color: #e6c688;
-      animation: spin 90s linear infinite;
-      filter: drop-shadow(0 0 12px rgba(232, 194, 120, 0.25));
     }
 
     .rolling .orbit svg {
-      animation-duration: 1.05s;
+      animation: spin 1.05s linear infinite;
+      will-change: transform;
     }
 
     .orbit.is-landed::before {
@@ -795,17 +777,18 @@
     }
 
     .orbit strong {
+      position: relative;
       font-weight: 500;
       white-space: nowrap;
-      font-size: min(5.4svh, 10.5vw, 44px);
+      font-size: min(5.2vh, 10vw, 42px);
       letter-spacing: 0.1em;
       text-indent: 0.1em;
       color: var(--ivory-title);
-      text-shadow: 0 0 28px rgba(255, 212, 118, 0.56);
+      text-shadow: 0 0 24px rgba(255, 212, 118, 0.48);
     }
 
-    .orbit:has(strong[data-short]) strong {
-      font-size: min(7.6svh, 14.5vw, 56px);
+    .orbit.is-short strong {
+      font-size: min(7.4vh, 14vw, 54px);
     }
 
     @keyframes spin {
@@ -822,12 +805,11 @@
       padding: 4px 16px 4px 8px;
       border-radius: 999px;
       border: 1px solid rgba(214, 188, 134, 0.48);
-      background: rgba(9, 29, 34, 0.86);
+      background: rgba(9, 29, 34, 0.90);
       color: var(--ivory-text);
       font-family: var(--font-sans);
       font-size: 13.5px;
       letter-spacing: 0.06em;
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.36);
     }
 
     #recall img {
@@ -840,8 +822,8 @@
     }
 
     #recall span {
-      display: grid;
-      gap: 1px;
+      display: flex;
+      flex-direction: column;
       text-align: left;
       line-height: 1.25;
     }
@@ -851,30 +833,54 @@
       font-size: 11px;
     }
 
-    /* ==================== DIALOGS (ZOOM & GUIDE) ==================== */
-    /* backdrop-filter #2 of 3 */
-    dialog {
+    /* ==================== UNIVERSAL MODALS (100% COMPATIBLE WITH iOS 12+ / ANDROID 8+) ==================== */
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      z-index: 200;
+      background: rgba(3, 12, 16, 0.84);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 200ms ease, visibility 0s linear 200ms;
+    }
+
+    .modal-overlay.is-open {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transition: opacity 200ms ease, visibility 0s linear 0s;
+    }
+
+    .modal-box {
       color: var(--gold-bright);
-      background: rgba(10, 32, 36, 0.96);
+      background: rgba(10, 32, 36, 0.98);
       border: 1px solid rgba(214, 186, 130, 0.54);
       border-radius: 16px;
-      width: min(90%, 390px);
-      padding: 26px 24px;
+      width: min(92vw, 390px);
+      padding: 24px 22px;
       text-align: center;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.76);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.74);
+      transform: translate3d(0, 10px, 0) scale(0.97);
+      transition: transform 220ms var(--ease-apple);
     }
 
-    dialog::backdrop {
-      background: rgba(3, 12, 16, 0.78);
-      backdrop-filter: blur(6px);
-      -webkit-backdrop-filter: blur(6px);
+    .modal-overlay.is-open .modal-box {
+      transform: translate3d(0, 0, 0) scale(1);
     }
 
-    dialog h2 {
+    .modal-box h2 {
       margin-bottom: 14px;
     }
 
-    dialog p {
+    .modal-box p {
       text-align: left;
       font-family: var(--font-sans);
       line-height: 1.85;
@@ -883,32 +889,31 @@
       margin: 10px 0;
     }
 
-    dialog .btn-primary {
+    .modal-box .btn-primary {
       margin: 18px auto 0;
       min-width: 156px;
       height: 46px;
       font-size: 15.5px;
     }
 
-    #zoom {
-      width: fit-content;
+    .modal-box--zoom {
+      width: auto;
       max-width: 94vw;
-      max-height: 94svh;
+      max-height: 92vh;
       padding: 10px;
-      border-radius: 16px;
       cursor: zoom-out;
     }
 
-    #zoom img {
+    .modal-box--zoom img {
       display: block;
       max-width: 88vw;
-      max-height: 80svh;
+      max-height: 78vh;
       border-radius: 10px;
       margin: auto;
     }
 
-    #zoom button {
-      margin-top: 10px;
+    .modal-box--zoom button {
+      margin-top: 8px;
       min-height: 44px;
       padding: 0 20px;
       border-radius: 999px;
@@ -921,10 +926,15 @@
     /* ==================== FLOW SCREENS (QUESTIONS & RESULT) ==================== */
     main.flow {
       height: auto;
+      min-height: 100vh;
       min-height: 100svh;
-      display: grid;
-      place-items: center;
-      padding: max(76px, calc(env(safe-area-inset-top) + 64px)) 0 max(30px, env(safe-area-inset-bottom));
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 76px 0 30px;
+      padding-top: max(76px, calc(env(safe-area-inset-top) + 64px));
+      padding-bottom: max(30px, env(safe-area-inset-bottom));
     }
 
     .flow .intro, .flow #stage, .flow .actions, .flow .step, .flow nav {
@@ -934,12 +944,12 @@
     #questions, #result {
       width: min(91%, 560px);
       z-index: 5;
-      transition: opacity 220ms ease, transform 240ms var(--ease-apple);
+      transition: opacity 200ms ease, transform 220ms var(--ease-apple);
     }
 
     #questions.is-switching {
       opacity: 0;
-      transform: translateY(8px);
+      transform: translate3d(0, 8px, 0);
     }
 
     .q-dots {
@@ -955,12 +965,12 @@
       height: 6px;
       border-radius: 50%;
       background: rgba(182, 200, 191, 0.28);
-      transition: transform 240ms var(--ease-apple), background-color 240ms ease;
+      transition: transform 220ms var(--ease-apple), background-color 220ms ease;
     }
 
     .q-dot.is-current {
       background: var(--gold-bright);
-      transform: scale(1.38);
+      transform: scale(1.36);
     }
 
     .q-dot.is-done {
@@ -1020,8 +1030,7 @@
       letter-spacing: 0.03em;
       text-wrap: balance;
       line-height: 1.5;
-      box-shadow: inset 0 1px 0 rgba(255, 244, 212, 0.06);
-      transition: transform 160ms var(--ease-apple), border-color 180ms ease, background-color 180ms ease;
+      transition: transform 150ms var(--ease-apple), border-color 160ms ease, background-color 160ms ease;
     }
 
     #choices button:last-child:nth-child(odd) {
@@ -1030,18 +1039,14 @@
 
     #choices button:hover {
       border-color: rgba(238, 212, 158, 0.68);
-      background: rgba(20, 52, 54, 0.88);
+      background: rgba(20, 52, 54, 0.90);
     }
 
     #choices button[aria-pressed="true"] {
       color: #fff6de;
-      background: linear-gradient(180deg, rgba(78, 120, 92, 0.66), rgba(40, 74, 62, 0.82));
+      background: linear-gradient(180deg, rgba(78, 120, 92, 0.72), rgba(40, 74, 62, 0.88));
       border-color: rgba(242, 216, 160, 0.88);
-      box-shadow:
-        inset 0 0 0 2.5px rgba(14, 38, 36, 0.45),
-        inset 0 0 0 3.5px rgba(236, 206, 146, 0.34),
-        0 6px 18px rgba(0, 0, 0, 0.32);
-      transform: scale(1.012);
+      box-shadow: inset 0 0 0 2px rgba(14, 38, 36, 0.45);
     }
 
     .row {
@@ -1061,8 +1066,9 @@
     /* ==================== RESULT VIEW ==================== */
     #result {
       user-select: text;
+      -webkit-user-select: text;
       padding-bottom: 10px;
-      animation: fadeUp 340ms var(--ease-apple);
+      animation: fadeUp 300ms var(--ease-apple);
     }
 
     #pair {
@@ -1073,14 +1079,13 @@
     }
 
     #pair > * {
-      width: min(41vw, 24svh, 198px);
-      aspect-ratio: 2 / 3;
+      --pw: min(41vw, 24vh, 196px);
+      width: var(--pw);
+      height: calc(var(--pw) * 1.5);
       border: 1.5px solid rgba(226, 196, 136, 0.72);
       border-radius: 13px;
       overflow: hidden;
-      box-shadow:
-        0 14px 32px rgba(0, 0, 0, 0.56),
-        0 0 24px rgba(102, 152, 118, 0.18);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.52);
     }
 
     #photo {
@@ -1092,7 +1097,10 @@
     #photo::after {
       content: "";
       position: absolute;
-      inset: 6px;
+      top: 6px;
+      right: 6px;
+      bottom: 6px;
+      left: 6px;
       border-radius: 8px;
       border: 1px solid rgba(232, 206, 152, 0.22);
       pointer-events: none;
@@ -1106,36 +1114,37 @@
     }
 
     #word {
-      display: grid;
-      place-items: center;
+      display: flex;
+      align-items: center;
+      justify-content: center;
       background: radial-gradient(ellipse at 50% 45%, #234c49 0%, #0b2427 78%);
       box-shadow:
         inset 0 0 0 5px #0b2327,
         inset 0 0 0 6px rgba(212, 184, 124, 0.62),
-        0 14px 32px rgba(0, 0, 0, 0.56);
+        0 12px 28px rgba(0, 0, 0, 0.52);
       position: relative;
     }
 
     #word svg {
       width: 84%;
       position: absolute;
-      opacity: 0.66;
+      opacity: 0.64;
       color: #e4c280;
     }
 
     #word strong {
       position: relative;
       writing-mode: vertical-rl;
-      font-size: min(9vw, 5svh, 42px);
+      -webkit-writing-mode: vertical-rl;
+      font-size: min(9vw, 5vh, 42px);
       font-weight: 500;
       letter-spacing: 0.14em;
       text-indent: 0.14em;
       color: #ffe9b8;
-      text-shadow: 0 2px 16px rgba(0, 0, 0, 0.5);
     }
 
     #word.long strong {
-      font-size: min(5.4vw, 3.1svh, 25px);
+      font-size: min(5.4vw, 3.1vh, 25px);
     }
 
     .quote-block {
@@ -1144,13 +1153,12 @@
     }
 
     blockquote {
-      font-size: clamp(20px, 3.1svh, 28px);
+      font-size: clamp(20px, 3vh, 28px);
       line-height: 1.62;
       letter-spacing: 0.06em;
       color: var(--ivory-title);
       text-wrap: balance;
       margin: 12px auto 6px;
-      text-shadow: 0 2px 14px rgba(0, 0, 0, 0.45);
     }
 
     cite {
@@ -1161,7 +1169,6 @@
       color: var(--ivory-muted);
     }
 
-    /* backdrop-filter #3 of 3 */
     .result-card {
       background: var(--surface-card);
       border: 1px solid rgba(214, 188, 134, 0.36);
@@ -1169,14 +1176,12 @@
       padding: 18px 20px 20px;
       margin: 0 auto 14px;
       text-align: left;
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-      box-shadow: inset 0 1px 0 rgba(255, 244, 212, 0.08), 0 12px 28px rgba(0, 0, 0, 0.36);
+      box-shadow: inset 0 1px 0 rgba(255, 244, 212, 0.08), 0 10px 24px rgba(0, 0, 0, 0.34);
     }
 
     .result-card--reflection {
       border-color: rgba(154, 198, 158, 0.42);
-      background: linear-gradient(180deg, rgba(18, 48, 46, 0.84), rgba(9, 30, 34, 0.88));
+      background: linear-gradient(180deg, rgba(18, 48, 46, 0.90), rgba(9, 30, 34, 0.94));
     }
 
     .result-card h2 {
@@ -1189,7 +1194,7 @@
       line-height: 1.88;
       color: #f0ead8;
       letter-spacing: 0.03em;
-      font-size: clamp(14.5px, 1.9svh, 16px);
+      font-size: clamp(14.5px, 1.9vh, 16px);
       margin: 0;
     }
 
@@ -1214,6 +1219,19 @@
       color: rgba(182, 200, 191, 0.56);
     }
 
+    /* Low-tier phone mode: strip heavy blur shadows while keeping crisp gold aesthetic */
+    body.low-tier .card,
+    body.low-tier .card.active,
+    body.low-tier .flip-face,
+    body.low-tier .btn-primary,
+    body.low-tier .result-card {
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.45);
+    }
+
+    body.low-tier .card.active {
+      box-shadow: 0 0 0 1.5px rgba(244, 214, 152, 0.9), 0 8px 18px rgba(0, 0, 0, 0.52);
+    }
+
     [hidden] {
       display: none !important;
     }
@@ -1223,36 +1241,37 @@
         --w: min(41vw, 21.8vh, 182px);
       }
       header {
-        padding: max(12px, env(safe-area-inset-top)) 4.5% 10px;
+        padding: 12px 4.5% 10px;
+        padding-top: max(12px, env(safe-area-inset-top));
       }
       .brand {
         font-size: 17.5px;
         gap: 6px;
       }
-      .brand i {
+      .brand-logo {
         width: 34px;
         height: 34px;
       }
       .intro {
-        top: 11.8%;
+        top: 11.6%;
       }
       .moon {
-        width: 152px;
+        width: 150px;
         height: 28px;
       }
       h1 {
         font-size: min(9.4vw, 5.2vh);
-        margin: 1.1vh 0 0.7vh;
+        margin: 1vh 0 0.6vh;
       }
       .sub {
         font-size: min(13.5px, 3.6vw);
         letter-spacing: 0.08em;
       }
       nav {
-        top: 75.2%;
+        top: 75%;
       }
       .actions {
-        top: 83.2%;
+        top: 83%;
         gap: 10px;
       }
       .btn-primary {
@@ -1268,6 +1287,7 @@
         padding: 0 16px;
       }
       .step {
+        bottom: 12px;
         bottom: max(12px, env(safe-area-inset-bottom));
         font-size: 12px;
         letter-spacing: 0.14em;
@@ -1306,7 +1326,7 @@
         margin-top: 16px;
       }
       .actions {
-        top: 83.8%;
+        top: 83.6%;
       }
     }
 
@@ -1324,15 +1344,18 @@
     <div class="bg-mist" aria-hidden="true"></div>
 
     <header>
-      <div class="brand"><i class="logo" id="brandLogo"></i><span>玉瑶司</span></div>
+      <div class="brand">
+        <img class="brand-logo" id="brandLogo" src="" alt="" />
+        <span>玉瑶司</span>
+      </div>
       <div class="tools">
-        <button id="sound" class="round" aria-label="开启音效" aria-pressed="false">
+        <button id="sound" class="round" type="button" aria-label="开启音效" aria-pressed="false">
           <svg viewBox="0 0 24 24">
             <path d="M3 9h4l5-5v16l-5-5H3Z" />
             <path id="waves" d="m16 10 5 5m0-5-5 5" />
           </svg>
         </button>
-        <button id="help" class="round" aria-label="玩法说明">
+        <button id="help" class="round" type="button" aria-label="玩法说明">
           <svg viewBox="0 0 24 24">
             <path d="M8 8a4 4 0 1 1 6 3.5Q12 12.5 12 15M12 19v.2" />
           </svg>
@@ -1351,9 +1374,9 @@
       <h1 tabindex="-1" id="prompt"></h1>
       <div id="choices" role="group" aria-labelledby="prompt"></div>
       <div class="row">
-        <button class="btn-ghost" id="previous">上一题</button>
-        <button class="btn-primary" id="forward">下一题</button>
-        <button class="btn-ghost" id="skipQ">跳过</button>
+        <button class="btn-ghost" type="button" id="previous">上一题</button>
+        <button class="btn-primary" type="button" id="forward">下一题</button>
+        <button class="btn-ghost" type="button" id="skipQ">跳过</button>
       </div>
       <p class="q-hint">单选，可跳过 · 你的选择会收进最后的心象回照</p>
     </section>
@@ -1361,7 +1384,7 @@
     <!-- ==================== STAGE 3: 结果心象页 ==================== -->
     <section hidden id="result" aria-label="心象结果">
       <div id="pair">
-        <button id="photo" aria-label="放大图卡"></button>
+        <button id="photo" type="button" aria-label="放大图卡"></button>
         <div id="word"></div>
       </div>
 
@@ -1382,7 +1405,7 @@
       </aside>
 
       <div class="result-footer">
-        <button id="again" class="btn-primary">重新开始</button>
+        <button id="again" type="button" class="btn-primary">重新开始</button>
         <p class="compliance-note">娱乐向自我探索，不是占卜，也不是心理治疗。</p>
       </div>
     </section>
@@ -1416,40 +1439,45 @@
     </section>
 
     <nav id="nav" aria-label="微调选牌">
-      <button aria-label="上一张" id="prev">‹</button>
+      <button type="button" aria-label="上一张" id="prev">‹</button>
       <span class="deck-counter" id="deckCounter">1 / 88</span>
-      <button aria-label="下一张" id="next">›</button>
+      <button type="button" aria-label="下一张" id="next">›</button>
     </nav>
 
     <div class="actions">
-      <button class="btn-secondary" id="shuffle">
+      <button class="btn-secondary" type="button" id="shuffle">
         <svg viewBox="0 0 24 24">
           <path d="M3 6h3c5 0 6 12 11 12h4m-3-3 3 3-3 3M3 18h3q2 0 4-4m4-5q2-3 4-3h3m-3-3 3 3-3 3" />
         </svg>
         <span>洗牌</span>
       </button>
-      <button class="btn-secondary" id="swapCard" hidden>换一张</button>
-      <button id="recall" hidden></button>
-      <button id="go" class="btn-primary">确认抽卡</button>
+      <button class="btn-secondary" type="button" id="swapCard" hidden>换一张</button>
+      <button id="recall" type="button" hidden></button>
+      <button id="go" type="button" class="btn-primary">确认抽卡</button>
     </div>
 
     <div class="step" aria-label="步骤进度">
       <b class="on">壹 · 图卡</b><em></em><b>贰 · 词卡</b><em></em><b>叁 · 心象</b>
     </div>
 
-    <dialog id="zoom" aria-label="放大卡面">
-      <div id="zoomSlot"></div>
-      <button type="button" id="closeZoom">关闭大图</button>
-    </dialog>
+    <!-- Universal accessible modals (works on iOS 12+, Android 8+, WeChat/Douyin WebViews) -->
+    <div class="modal-overlay" id="zoomModal" role="dialog" aria-modal="true" aria-label="放大卡面">
+      <div class="modal-box modal-box--zoom">
+        <div id="zoomSlot"></div>
+        <button type="button" id="closeZoom">关闭大图</button>
+      </div>
+    </div>
 
-    <dialog id="guide" aria-label="抽卡说明">
-      <h2>抽卡说明</h2>
-      <p>先用三道小问题回想这一年（每题皆可跳过），你的回答会融入最后的心象回照里。</p>
-      <p>壹　洗牌后，左右滑动或轻点选一张牌，翻开属于你的图卡；如果不合眼缘可以点「换一张」，轻触图面可放大细看。</p>
-      <p>贰　点「抽取词卡」，从 88 张词卡中独立随机抽出一词。</p>
-      <p>叁　点「查看结果」，结合古人之谶、此刻回照与当下的建议，照见眼下心境。</p>
-      <button class="btn-primary" type="button" id="closeGuide">知道了</button>
-    </dialog>
+    <div class="modal-overlay" id="guideModal" role="dialog" aria-modal="true" aria-label="抽卡说明">
+      <div class="modal-box">
+        <h2>抽卡说明</h2>
+        <p>先用三道小问题回想这一年（每题皆可跳过），你的回答会融入最后的心象回照里。</p>
+        <p>壹　洗牌后，左右滑动或轻点选一张牌，翻开属于你的图卡；如果不合眼缘可以点「换一张」，轻触图面可放大细看。</p>
+        <p>贰　点「抽取词卡」，从 88 张词卡中独立随机抽出一词。</p>
+        <p>叁　点「查看结果」，结合古人之谶、此刻回照与当下的建议，照见眼下心境。</p>
+        <button class="btn-primary" type="button" id="closeGuide">知道了</button>
+      </div>
+    </div>
   </main>
 
   <script src="./oh-data.js"></script>
@@ -1457,11 +1485,23 @@
     (function () {
       "use strict";
 
-      const DATA = window.YYS_OH_DATA || { logoDataUri: "", questions: [], quotes: [], entries: [] };
-      const { questions, quotes, entries } = DATA;
-      const words = entries.map((e) => e[0]);
+      /* ==================== 0. ADAPTIVE DEVICE TIER DETECTION ==================== */
+      const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const isCoarsePointer = window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
+      const hwCores = navigator.hardwareConcurrency || 4;
+      const devMem = navigator.deviceMemory || 4;
+      const isLowTier = reduced || hwCores <= 4 || devMem <= 3;
+      if (isLowTier) {
+        document.body.classList.add("low-tier");
+      }
 
-      const $ = (id) => document.getElementById(id);
+      const DATA = window.YYS_OH_DATA || { logoDataUri: "", questions: [], quotes: [], entries: [] };
+      const questions = DATA.questions || [];
+      const quotes = DATA.quotes || [];
+      const entries = DATA.entries || [];
+      const words = entries.map(function (e) { return e[0]; });
+
+      const $ = function (id) { return document.getElementById(id); };
       const main = document.querySelector("main");
       const fan = $("fan");
       const fanAura = $("fanAuraFlow");
@@ -1472,57 +1512,154 @@
       const shuffleBtn = $("shuffle");
       const swapBtn = $("swapCard");
       const recall = $("recall");
-      const zoom = $("zoom");
+      const zoomModal = $("zoomModal");
       const zoomSlot = $("zoomSlot");
+      const guideModal = $("guideModal");
 
-      // Inject brand logo cleanly via stylesheet variable so all card backs share it
-      if (DATA.logoDataUri) {
-        const styleEl = document.createElement("style");
-        styleEl.textContent = `.logo{background-image:url('${DATA.logoDataUri}');}`;
-        document.head.appendChild(styleEl);
+      // Safe cross-browser children replacement (works on iOS <14 & Android <86)
+      function setChildren(parent, nodes) {
+        parent.innerHTML = "";
+        for (let i = 0; i < nodes.length; i++) {
+          if (nodes[i]) parent.appendChild(nodes[i]);
+        }
       }
 
-      const repeat = (n, fn) => Array.from({ length: n }, (_, i) => fn(i)).join("");
-      const star = (x, y, r) =>
-        `<path fill="currentColor" stroke="none" transform="translate(${x} ${y}) scale(${r})" d="M0 -1Q.1 -.1 1 0 Q.1 .1 0 1 Q-.1 .1 -1 0Q-.1 -.1 0 -1"/>`;
+      // Brand header logo (populated with crisp transparent gold emblem once baked)
+      const brandLogo = $("brandLogo");
 
-      const rings = (x, y, r) =>
-        `<g transform="translate(${x} ${y}) scale(${r / 100})" stroke="currentColor" fill="none">` +
-        repeat(4, (i) => `<circle r="${[78, 82, 96, 100][i]}" stroke-width="${[0.8, 0.4, 0.45, 0.8][i]}"/>`) +
-        repeat(120, (i) => `<path transform="rotate(${i * 3})" stroke-width=".65" d="M0 -96v${i % 5 ? 3 : 7}"/>`) +
-        repeat(
-          8,
-          (i) =>
-            `<g transform="rotate(${i * 45})">${star(0, -99, 5)}${repeat(
-              3,
-              (k) => `<path stroke-width="2" d="M-9 ${-89 + k * 3.8}${i >> k & 1 ? "h7m4 0h7" : "h18"}"/>`
-            )}</g>`
-        ) +
-        "</g>";
+      const repeat = function (n, fn) {
+        let out = "";
+        for (let i = 0; i < n; i++) out += fn(i);
+        return out;
+      };
 
-      const backMarkup =
-        '<svg viewBox="0 0 180 300" fill="none" stroke="currentColor" stroke-width=".72">' +
-        '<rect x="5" y="5" width="170" height="290" rx="6"/><rect x="9" y="9" width="162" height="282" rx="4" opacity=".65"/>' +
-        repeat(
-          2,
-          (i) =>
-            `<g transform="rotate(${180 * i} 90 150)"><path d="M11 37h8V19h18v-8M169 37h-8V19h-18v-8M10 26h16V10m144 16h-16V10M32 35q30 0 58-17 28 17 58 17M90 22v44M58 47q32-12 64 0"/>` +
-            `${star(90, 68, 9)}${star(46, 53, 4)}${star(134, 53, 4)}<circle cx="90" cy="40" r="10" fill="#11191a"/><path d="M95 34a7 7 0 1 0 0 12q-8-6 0-12Z" fill="currentColor"/>` +
-            repeat(
-              5,
-              (k) =>
-                `<path opacity=".68" d="M13 ${95 + k * 4}q14 -11 23 -10t17 -10 22 -3M167 ${95 + k * 4}q-14 -11 -23 -10t-17 -10 -22 -3"/>`
-            ) +
-            "</g>"
-        ) +
-        repeat(65, (i) => star(16 + ((i * 53) % 149), 22 + ((i * 37) % 253), i % 6 ? 0.9 : 2.6)) +
-        rings(90, 150, 73) +
-        '</svg><i class="logo"></i>';
+      const star = function (x, y, r) {
+        return `<path fill="currentColor" stroke="none" transform="translate(${x} ${y}) scale(${r})" d="M0 -1Q.1 -.1 1 0 Q.1 .1 0 1 Q-.1 .1 -1 0Q-.1 -.1 0 -1"/>`;
+      };
 
-      /* ==================== 1. ZERO-JANK LANDSCAPE CANVAS ==================== */
+      // Lighter 60-tick compass rings (half the SVG paths, visually identical crispness)
+      const rings = function (x, y, r) {
+        return (
+          `<g transform="translate(${x} ${y}) scale(${r / 100})" stroke="currentColor" fill="none">` +
+          repeat(4, function (i) { return `<circle r="${[78, 82, 96, 100][i]}" stroke-width="${[0.8, 0.4, 0.45, 0.8][i]}"/>`; }) +
+          repeat(60, function (i) { return `<path transform="rotate(${i * 6})" stroke-width=".7" d="M0 -96v${i % 5 ? 3.5 : 7.5}"/>`; }) +
+          repeat(8, function (i) {
+            return (
+              `<g transform="rotate(${i * 45})">${star(0, -99, 5)}` +
+              repeat(3, function (k) { return `<path stroke-width="2" d="M-9 ${-89 + k * 3.8}${i >> k & 1 ? "h7m4 0h7" : "h18"}"/>`; }) +
+              "</g>"
+            );
+          }) +
+          "</g>"
+        );
+      };
+
+      /* ==================== 1. BAKE CARD BACK BITMAP ONCE (1000x DOM & GPU REDUCTION) ==================== */
+      let bakedCardBackSrc = "";
+
+      function bakeCardBackBitmap(onReady) {
+        const W = isLowTier ? 270 : 360;
+        const H = Math.round((W * 5) / 3);
+        const c = document.createElement("canvas");
+        c.width = W;
+        c.height = H;
+        const ctx = c.getContext("2d");
+
+        // Rich deep-teal obsidian gradient background
+        const bg = ctx.createRadialGradient(W * 0.5, H * 0.44, W * 0.05, W * 0.5, H * 0.5, H * 0.62);
+        bg.addColorStop(0, "#1b3032");
+        bg.addColorStop(0.75, "#0a1418");
+        bg.addColorStop(1, "#060d10");
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, W, H);
+
+        // Build clean SVG card-back artwork and draw once onto bitmap canvas
+        const svgStr =
+          '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 300" fill="none" stroke="#e7c181" stroke-width=".72" color="#e7c181">' +
+          '<rect x="5" y="5" width="170" height="290" rx="6"/><rect x="9" y="9" width="162" height="282" rx="4" opacity=".65"/>' +
+          repeat(2, function (i) {
+            return (
+              `<g transform="rotate(${180 * i} 90 150)"><path d="M11 37h8V19h18v-8M169 37h-8V19h-18v-8M10 26h16V10m144 16h-16V10M32 35q30 0 58-17 28 17 58 17M90 22v44M58 47q32-12 64 0"/>` +
+              `${star(90, 68, 9)}${star(46, 53, 4)}${star(134, 53, 4)}<circle cx="90" cy="40" r="10" fill="#11191a"/><path d="M95 34a7 7 0 1 0 0 12q-8-6 0-12Z" fill="#e7c181"/>` +
+              repeat(4, function (k) {
+                return `<path opacity=".66" d="M13 ${96 + k * 4.5}q14 -11 23 -10t17 -10 22 -3M167 ${96 + k * 4.5}q-14 -11 -23 -10t-17 -10 -22 -3"/>`;
+              }) +
+              "</g>"
+            );
+          }) +
+          repeat(48, function (i) { return star(16 + ((i * 53) % 149), 22 + ((i * 37) % 253), i % 6 ? 0.9 : 2.5); }) +
+          rings(90, 150, 73) +
+          "</svg>";
+
+        const svgImg = new Image();
+        const logoImg = new Image();
+        let svgDone = false;
+        let logoDone = false;
+
+        function makeGoldLogoCanvas(img, cropMarkOnly) {
+          const nw = img.naturalWidth;
+          const nh = img.naturalHeight;
+          // Crop: header mark crops upper flame emblem cleanly; card back keeps flame + "玉瑶司"
+          const sx = cropMarkOnly ? Math.round(nw * 0.16) : Math.round(nw * 0.08);
+          const sy = cropMarkOnly ? Math.round(nh * 0.08) : Math.round(nh * 0.06);
+          const sw = cropMarkOnly ? Math.round(nw * 0.68) : Math.round(nw * 0.84);
+          const sh = cropMarkOnly ? Math.round(nh * 0.66) : Math.round(nh * 0.86);
+          const size = 200;
+          const lc = document.createElement("canvas");
+          lc.width = size;
+          lc.height = size;
+          const lctx = lc.getContext("2d");
+          lctx.drawImage(img, sx, sy, sw, sh, 0, 0, size, size);
+          const id = lctx.getImageData(0, 0, size, size);
+          const d = id.data;
+          for (let i = 0; i < d.length; i += 4) {
+            const lum = (0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2]) / 255;
+            const ink = Math.max(0, Math.min(1, (0.86 - lum) / 0.68));
+            d[i] = 246;
+            d[i + 1] = 222;
+            d[i + 2] = 162;
+            d[i + 3] = Math.round(ink * d[i + 3]);
+          }
+          lctx.putImageData(id, 0, 0);
+          return lc;
+        }
+
+        function finishBake() {
+          if (!svgDone || !logoDone) return;
+          try {
+            if (svgImg.complete && svgImg.naturalWidth > 0) {
+              ctx.drawImage(svgImg, 0, 0, W, H);
+            }
+            if (logoImg.complete && logoImg.naturalWidth > 0) {
+              // 1. Header crisp transparent gold flame emblem
+              const markCanvas = makeGoldLogoCanvas(logoImg, true);
+              brandLogo.src = markCanvas.toDataURL("image/png");
+
+              // 2. Card-back center crisp transparent gold emblem (flame + 玉瑶司)
+              const fullCanvas = makeGoldLogoCanvas(logoImg, false);
+              const lw = W * 0.44;
+              const lh = lw;
+              const lx = (W - lw) / 2;
+              const ly = H * 0.37;
+              ctx.drawImage(fullCanvas, lx, ly, lw, lh);
+            }
+            bakedCardBackSrc = c.toDataURL("image/png");
+          } catch (e) {
+            bakedCardBackSrc = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svgStr);
+          }
+          onReady(bakedCardBackSrc);
+        }
+
+        svgImg.onload = svgImg.onerror = function () { svgDone = true; finishBake(); };
+        logoImg.onload = logoImg.onerror = function () { logoDone = true; finishBake(); };
+        svgImg.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svgStr);
+        logoImg.src = DATA.logoDataUri || "./originals/logo.webp";
+      }
+
+      /* ==================== 2. ZERO-JANK LANDSCAPE CANVAS (ADAPTIVE DPR) ==================== */
       let lastLandW = 0;
       let lastLandH = 0;
-      function landscape(force = false) {
+      function landscape(force) {
         const c = $("land");
         const w = c.clientWidth;
         const h = c.clientHeight;
@@ -1531,44 +1668,41 @@
         lastLandW = w;
         lastLandH = h;
 
-        const d = Math.min(window.devicePixelRatio || 1, 2);
+        const maxDpr = isLowTier ? 1.25 : 1.5;
+        const d = Math.min(window.devicePixelRatio || 1, maxDpr);
         c.width = Math.round(w * d);
         c.height = Math.round(h * d);
         const g = c.getContext("2d");
         g.scale(d, d);
 
         let seed = 633;
-        const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+        const rand = function () { return (seed = (seed * 16807) % 2147483647) / 2147483647; };
 
-        // Subtle golden star dust
-        const starCount = Math.min(260, Math.floor((w * h) / 3600));
+        const starCap = isLowTier ? 110 : 200;
+        const starCount = Math.min(starCap, Math.floor((w * h) / 4200));
         for (let i = 0; i < starCount; i++) {
           const x = rand() * w;
           const y = rand() * h * 0.78;
-          const r = Math.pow(rand(), 5) * 1.7 + 0.35;
-          g.fillStyle = `rgba(252, 224, 168, ${(0.14 + 0.56 * rand()).toFixed(2)})`;
+          const r = Math.pow(rand(), 5) * 1.6 + 0.35;
+          g.fillStyle = "rgba(252,224,168," + (0.14 + 0.54 * rand()).toFixed(2) + ")";
           g.beginPath();
           g.arc(x, y, r, 0, Math.PI * 2);
           g.fill();
-          if (r > 1.75) {
-            g.fillRect(x - 4.5, y - 0.35, 9, 0.7);
-            g.fillRect(x - 0.35, y - 5.5, 0.7, 11);
-          }
         }
 
-        // Delicate celestial arcs
         g.lineWidth = 0.65;
-        for (let i = 0; i < 4; i++) {
+        for (let i = 0; i < 3; i++) {
           g.strokeStyle = "rgba(214, 180, 123, 0.14)";
           g.beginPath();
-          g.arc(w / 2, h * 0.54, Math.min(w * 0.49, h * 0.47) - i * 6, 3.32, 6.1);
+          g.arc(w / 2, h * 0.54, Math.min(w * 0.49, h * 0.47) - i * 7, 3.32, 6.1);
           g.stroke();
         }
 
-        // Layered emerald-teal ridges (2px step for ultra-fast smooth rendering)
         const strokeColors = ["#85ad9e55", "#7da29555", "#ecc57988", "#8baf982c", "#caa26980", "#dcc49455"];
         const topFills = ["#244c4f", "#1c3d44", "#132e36", "#0e2630", "#091d26", "#06141c"];
-        const stepX = 2;
+        const stepX = isLowTier ? 4 : 3;
+        const contourLines = isLowTier ? 8 : 12;
+
         for (let j = 0; j < 6; j++) {
           const ridge = [];
           const p = rand() * 12;
@@ -1579,75 +1713,68 @@
             for (let k = 1; k < 66; k *= 2) {
               y += (Math.sin(a * 24 * k + p * k) * 0.063 / k) * (0.25 + b);
             }
-            ridge.push([x, y * h + rand() * 1.4]);
+            ridge.push([x, y * h + rand() * 1.2]);
           }
           g.beginPath();
-          ridge.forEach(([x, y], idx) => (idx ? g.lineTo(x, y) : g.moveTo(x, y)));
+          for (let m = 0; m < ridge.length; m++) {
+            if (m) g.lineTo(ridge[m][0], ridge[m][1]);
+            else g.moveTo(ridge[m][0], ridge[m][1]);
+          }
           g.strokeStyle = strokeColors[j];
           g.stroke();
 
           g.lineTo(w, h);
           g.lineTo(0, h);
           g.closePath();
-          const minY = ridge.reduce((m, pt) => Math.min(m, pt[1]), h);
+          let minY = h;
+          for (let m = 0; m < ridge.length; m++) {
+            if (ridge[m][1] < minY) minY = ridge[m][1];
+          }
           const grad = g.createLinearGradient(0, minY, 0, h);
           grad.addColorStop(0, topFills[j]);
           grad.addColorStop(1, "#06131a");
           g.fillStyle = grad;
           g.fill();
 
-          for (let t = 0; t < 16; t++) {
+          for (let t = 0; t < contourLines; t++) {
             g.beginPath();
-            ridge.forEach(([x, y], idx) => {
-              const yy = y + 3 + t * (3.6 + 2.1 * Math.sin(x * 0.016 + p));
-              if (idx) g.lineTo(x, yy);
-              else g.moveTo(x, yy);
-            });
-            g.strokeStyle = `rgba(186, 206, 169, ${Math.max(0.005, 0.055 - t * 0.003).toFixed(3)})`;
+            for (let m = 0; m < ridge.length; m++) {
+              const rx = ridge[m][0];
+              const ry = ridge[m][1] + 3 + t * (4.4 + 2.0 * Math.sin(rx * 0.016 + p));
+              if (m) g.lineTo(rx, ry);
+              else g.moveTo(rx, ry);
+            }
+            g.strokeStyle = "rgba(186,206,169," + Math.max(0.005, 0.05 - t * 0.0038).toFixed(3) + ")";
             g.stroke();
           }
         }
-
-        // Auspicious cloud wisps
-        const cloudPath = new Path2D(
-          "M-10 24 Q33 23 66 16 C87 -27 135 -16 121 4 C111 19 89 7 104 0 M119 8 C145 -7 149 12 171 12 Q202 12 226 2 Q203 24 155 24 L105 24 Q82 24 66 32 L-15 36"
-        );
-        for (let i = 0; i < 2; i++) {
-          g.save();
-          g.translate(i ? w : 0, h * (i ? 0.32 : 0.25));
-          const sc = Math.min(1, w / 1100);
-          g.scale((i ? -1 : 1) * sc, sc);
-          g.strokeStyle = "rgba(219, 183, 118, 0.48)";
-          g.lineWidth = 1;
-          for (let k = 0; k < 3; k++) {
-            g.translate(-5, 5);
-            g.stroke(cloudPath);
-          }
-          g.restore();
-        }
       }
 
-      /* ==================== 2. AUDIO & RANDOM HELPERS ==================== */
-      const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      /* ==================== 3. AUDIO & SAFE RANDOM ==================== */
       let audio = null;
       let muted = true;
 
-      function tone(i = 0) {
+      function tone(i) {
         if (muted || !audio) return;
-        const t = audio.currentTime;
-        const o = audio.createOscillator();
-        const v = audio.createGain();
-        o.frequency.value = [523, 659, 784, 988, 1046][((i % 5) + 5) % 5];
-        v.gain.setValueAtTime(0.05, t);
-        v.gain.exponentialRampToValueAtTime(0.0001, t + 1.25);
-        o.connect(v).connect(audio.destination);
-        o.start();
-        o.stop(t + 1.35);
+        try {
+          const t = audio.currentTime;
+          const o = audio.createOscillator();
+          const v = audio.createGain();
+          o.frequency.value = [523, 659, 784, 988, 1046][(((i || 0) % 5) + 5) % 5];
+          v.gain.setValueAtTime(0.05, t);
+          v.gain.exponentialRampToValueAtTime(0.0001, t + 1.15);
+          o.connect(v).connect(audio.destination);
+          o.start();
+          o.stop(t + 1.25);
+        } catch (e) {}
       }
 
-      $("sound").onclick = () => {
-        audio = audio || new (window.AudioContext || window.webkitAudioContext)();
-        audio.resume();
+      $("sound").onclick = function () {
+        try {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!audio && AC) audio = new AC();
+          if (audio && audio.resume) audio.resume();
+        } catch (e) {}
         muted = !muted;
         $("sound").setAttribute("aria-pressed", String(!muted));
         $("sound").setAttribute("aria-label", muted ? "开启音效" : "关闭音效");
@@ -1655,28 +1782,41 @@
         tone(2);
       };
 
-      $("help").onclick = () => $("guide").showModal();
-      $("closeGuide").onclick = () => $("guide").close();
+      function openModal(overlay) {
+        overlay.classList.add("is-open");
+      }
+      function closeModal(overlay) {
+        overlay.classList.remove("is-open");
+      }
+
+      $("help").onclick = function () { openModal(guideModal); };
+      $("closeGuide").onclick = function () { closeModal(guideModal); };
+      guideModal.addEventListener("click", function (e) {
+        if (e.target === guideModal) closeModal(guideModal);
+      });
 
       function random(n) {
-        let v;
-        const arr = new Uint32Array(1);
-        const limit = 4294967296 - (4294967296 % n);
-        do {
-          crypto.getRandomValues(arr);
-          v = arr[0];
-        } while (v >= limit);
-        return v % n;
+        if (window.crypto && window.crypto.getRandomValues) {
+          let v;
+          const arr = new Uint32Array(1);
+          const limit = 4294967296 - (4294967296 % n);
+          do {
+            window.crypto.getRandomValues(arr);
+            v = arr[0];
+          } while (v >= limit);
+          return v % n;
+        }
+        return Math.floor(Math.random() * n);
       }
 
       function cardUrl(numId) {
-        return `./cards/${String(numId).padStart(2, "0")}.jpg`;
+        return "./cards/" + String(numId).padStart(2, "0") + ".jpg";
       }
 
-      /* ==================== 3. STATE & SESSION STORAGE ==================== */
+      /* ==================== 4. STATE & STORAGE ==================== */
       let deck = [];
       let index = 0;
-      let phase = -1; // -1: 3 questions, 0: fan draw, 1: flipped art, 2: word ready, 3: word drawn, 4: result
+      let phase = -1;
       let busy = false;
       let card = 0;
       let num = 0;
@@ -1687,71 +1827,79 @@
       const STORAGE_KEY = "yys-oh-v4";
       function saveSession() {
         try {
-          sessionStorage.setItem(STORAGE_KEY, JSON.stringify({ phase, card, num, answers }));
-        } catch {}
+          sessionStorage.setItem(STORAGE_KEY, JSON.stringify({ phase: phase, card: card, num: num, answers: answers }));
+        } catch (e) {}
       }
 
       function mix() {
-        deck = Array.from({ length: 88 }, (_, i) => i + 1);
+        deck = [];
+        for (let i = 1; i <= 88; i++) deck.push(i);
         for (let i = 87; i > 0; i--) {
           const k = random(i + 1);
-          [deck[i], deck[k]] = [deck[k], deck[i]];
+          const tmp = deck[i];
+          deck[i] = deck[k];
+          deck[k] = tmp;
         }
         index = 0;
       }
 
-      /* ==================== 4. LAZY CARD LOADER + ZOOM ==================== */
+      /* ==================== 5. LAZY CARD LOADER + OFF-THREAD DECODE + ZOOM ==================== */
       let current = null;
       let zoomOriginSlot = null;
 
       function closeZoomModal() {
-        if (zoom.open) zoom.close();
-      }
-      zoom.addEventListener("click", (e) => {
-        if (e.target === zoom || e.target === $("closeZoom") || e.target.tagName === "IMG") {
-          closeZoomModal();
-        }
-      });
-      zoom.addEventListener("close", () => {
+        if (!zoomModal.classList.contains("is-open")) return;
+        closeModal(zoomModal);
         if (current && current.status === "ready" && zoomSlot.contains(current.img)) {
           if (phase === 4 && $("photo")) {
-            $("photo").replaceChildren(current.img);
+            setChildren($("photo"), [current.img]);
           } else if (phase === 1 && zoomOriginSlot) {
-            zoomOriginSlot.replaceChildren(current.img);
+            setChildren(zoomOriginSlot, [current.img]);
           } else if (phase >= 2) {
             paintCard();
           }
+        }
+      }
+
+      zoomModal.addEventListener("click", function (e) {
+        if (e.target === zoomModal || e.target === $("closeZoom") || e.target.tagName === "IMG") {
+          closeZoomModal();
         }
       });
 
       function enlarge(originEl) {
         if (!current || current.status !== "ready") return;
         zoomOriginSlot = originEl || null;
-        zoomSlot.replaceChildren(current.img);
-        zoom.showModal();
+        setChildren(zoomSlot, [current.img]);
+        openModal(zoomModal);
       }
 
-      function loadCard(numId, onLoaded) {
+      function loadCard(numId) {
         const idStr = String(numId).padStart(2, "0");
         if (current && current.id === idStr && current.status === "ready") {
-          if (onLoaded) onLoaded(current);
           paintCard();
           return current;
         }
         const img = new Image();
         img.alt = "本轮心象图卡";
         img.decoding = "async";
-        img.fetchPriority = "high";
-        const entry = (current = { id: idStr, img, status: "loading" });
+        const entry = (current = { id: idStr, img: img, status: "loading" });
 
-        img.onload = () => {
+        function markReady() {
           if (current !== entry) return;
           entry.status = "ready";
           img.classList.add("is-loaded");
-          if (onLoaded) onLoaded(entry);
           paintCard();
+        }
+
+        img.onload = function () {
+          if (img.decode) {
+            img.decode().then(markReady, markReady);
+          } else {
+            markReady();
+          }
         };
-        img.onerror = () => {
+        img.onerror = function () {
           if (current !== entry) return;
           entry.status = "failed";
           paintCard();
@@ -1762,17 +1910,19 @@
       }
 
       function paintCard() {
-        if (!current || phase <= 0 || zoom.open) return;
-        const { img, status, id } = current;
-        const retry = () => loadCard(Number(id));
+        if (!current || phase <= 0 || zoomModal.classList.contains("is-open")) return;
+        const img = current.img;
+        const status = current.status;
+        const id = current.id;
+        const retry = function () { loadCard(Number(id)); };
 
         if (phase === 4) {
           const photo = $("photo");
           photo.disabled = status === "loading";
           if (status === "ready") {
             img.classList.add("is-loaded");
-            photo.replaceChildren(img);
-            photo.onclick = () => enlarge(photo);
+            setChildren(photo, [img]);
+            photo.onclick = function () { enlarge(photo); };
           } else {
             photo.textContent = status === "loading" ? "加载中…" : "点击重试";
             photo.onclick = retry;
@@ -1782,13 +1932,12 @@
 
         if (phase >= 2) {
           recall.disabled = status === "loading";
-          recall.replaceChildren();
           if (status === "ready") {
             img.classList.add("is-loaded");
             const label = document.createElement("span");
             label.innerHTML = "本轮图卡<small>点击放大</small>";
-            recall.append(img, label);
-            recall.onclick = () => enlarge(null);
+            setChildren(recall, [img, label]);
+            recall.onclick = function () { enlarge(null); };
           } else {
             recall.textContent = status === "loading" ? "加载中…" : "重试图卡";
             recall.onclick = retry;
@@ -1796,36 +1945,78 @@
           return;
         }
 
-        // phase === 1 (inside 3D flip front face)
         const frontFace = solo.querySelector(".flip-face--front");
         if (!frontFace) return;
         if (status === "ready") {
           img.classList.add("is-loaded");
-          if (!frontFace.contains(img)) {
-            frontFace.replaceChildren(img);
-          }
+          if (!frontFace.contains(img)) setChildren(frontFace, [img]);
           $("sub").textContent = "轻触画面可放大细看，也可点击「换一张」";
         } else if (status === "failed") {
           $("sub").textContent = "图片加载受阻，可点击重试或按卡号取卡";
           const fb = document.createElement("div");
           fb.className = "flip-fallback";
-          fb.innerHTML = `<span>卡号</span><strong>${id}</strong>`;
+          fb.innerHTML = "<span>卡号</span><strong>" + id + "</strong>";
           const rBtn = document.createElement("button");
           rBtn.type = "button";
           rBtn.textContent = "重新加载";
-          rBtn.onclick = (e) => {
+          rBtn.onclick = function (e) {
             e.stopPropagation();
             retry();
           };
           fb.appendChild(rBtn);
-          frontFace.replaceChildren(fb);
+          setChildren(frontFace, [fb]);
         }
       }
 
-      /* ==================== 5. 88-CARD FAN + AURA FLOW + SHEEN ==================== */
-      let auraShift = 0;
-      let sheenTimer = null;
+      /* ==================== 6. VIRTUALIZED POOLED FAN (ONLY 9-13 DOM CARDS!) ==================== */
+      let poolHalf = 4; // 9 cards on mobile ([-4..+4]), 13 on desktop ([-6..+6])
+      let poolSlots = [];
       let hoveredCardEl = null;
+      let sheenTimer = null;
+      let animReleaseTimer = null;
+
+      function markFanAnimating(ms) {
+        fan.classList.add("is-anim");
+        clearTimeout(animReleaseTimer);
+        animReleaseTimer = setTimeout(function () {
+          fan.classList.remove("is-anim");
+        }, ms || 420);
+      }
+
+      function buildCardPool() {
+        const desiredHalf = window.innerWidth < 760 ? (isLowTier ? 4 : 5) : 6;
+        if (poolSlots.length && desiredHalf === poolHalf) {
+          // Update bitmap src once baked
+          for (let i = 0; i < poolSlots.length; i++) {
+            const img = poolSlots[i].querySelector(".card-back-img");
+            if (img && bakedCardBackSrc && img.src !== bakedCardBackSrc) {
+              img.src = bakedCardBackSrc;
+            }
+          }
+          return;
+        }
+        poolHalf = desiredHalf;
+        poolSlots = [];
+        fan.innerHTML = "";
+        const frag = document.createDocumentFragment();
+        for (let offset = -poolHalf; offset <= poolHalf; offset++) {
+          const cardEl = document.createElement("div");
+          cardEl.className = "card";
+          cardEl.dataset.offset = String(offset);
+          cardEl.setAttribute("aria-hidden", "true");
+          const img = document.createElement("img");
+          img.className = "card-back-img";
+          img.alt = "";
+          if (bakedCardBackSrc) img.src = bakedCardBackSrc;
+          const sheen = document.createElement("span");
+          sheen.className = "card-sheen";
+          cardEl.appendChild(img);
+          cardEl.appendChild(sheen);
+          frag.appendChild(cardEl);
+          poolSlots.push(cardEl);
+        }
+        fan.appendChild(frag);
+      }
 
       function clearHoverFocus() {
         if (hoveredCardEl) {
@@ -1836,6 +2027,7 @@
       }
 
       function triggerCardSheen(targetCard) {
+        if (isLowTier) return;
         const cardEl = targetCard || fan.querySelector(".card.active");
         if (!cardEl) return;
         const sheen = cardEl.querySelector(".card-sheen");
@@ -1845,149 +2037,166 @@
         sheen.classList.add("is-sweeping");
       }
 
-      function triggerActiveSheen() {
-        triggerCardSheen(hoveredCardEl || fan.querySelector(".card.active"));
-      }
-
-      function renderFan(shiftDir = 0) {
-        const sample = fan.querySelector(".card:not([hidden])") || fan.firstChild;
+      function renderFan(shiftDir, fromDrag) {
+        if (!poolSlots.length) buildCardPool();
+        const sample = poolSlots[poolHalf];
         if (!sample) return;
         const w = sample.offsetWidth || 150;
-        const dx = w * (window.innerWidth < 760 ? 0.265 : 0.245);
-        const n = Math.min(20, Math.ceil(window.innerWidth / 2 / dx) + 2);
+        const dx = w * (window.innerWidth < 760 ? 0.275 : 0.25);
 
-        for (const el of fan.children) {
-          const i = ((+el.dataset.i - index + 132) % 88) - 44;
+        for (let idx = 0; idx < poolSlots.length; idx++) {
+          const el = poolSlots[idx];
+          const i = idx - poolHalf; // -poolHalf .. +poolHalf
           const k = Math.abs(i);
-          const s = el.style;
-          el.hidden = k > n;
-          if (el.hidden) continue;
-          const a = i * Math.min(3.6, 30 / n);
+          const cardSlotIdx = ((index + i) % 88 + 88) % 88;
+          el.dataset.i = String(cardSlotIdx);
+          const a = i * Math.min(3.8, 28 / Math.max(4, poolHalf));
           const x = i * dx;
           const y = x * Math.tan((a * Math.PI) / 360);
-          // Smooth natural arc (avoid a rigid 42px center-only cliff)
           const arcLift = i === 0 ? -w * 0.055 : Math.min(k, 3) * w * 0.036;
-          s.setProperty("--a", `${a}deg`);
-          s.setProperty("--x", `${x}px`);
-          s.setProperty("--y", `${y + arcLift}px`);
+          const s = el.style;
+          s.setProperty("--a", a.toFixed(2) + "deg");
+          s.setProperty("--x", x.toFixed(1) + "px");
+          s.setProperty("--y", (y + arcLift).toFixed(1) + "px");
           s.zIndex = String(50 - k);
-          el.classList.toggle("active", !i);
-          s.opacity = i ? String(Math.max(0.50, 0.95 - k * 0.042)) : "1";
+          el.classList.toggle("active", i === 0);
+          s.opacity = i === 0 ? "1" : Math.max(0.52, 0.94 - k * 0.065).toFixed(2);
         }
 
         const counterEl = $("deckCounter");
-        if (counterEl) counterEl.textContent = `${index + 1} / 88`;
+        if (counterEl) counterEl.textContent = (index + 1) + " / 88";
 
-        // Smooth roving aura + tactile pop impulse when stepping cards
-        if (shiftDir !== 0) {
+        if (shiftDir) {
           clearHoverFocus();
-          auraShift = Math.max(-52, Math.min(52, shiftDir * 30));
-          fanAura.style.transform = `translate3d(${auraShift}px, -6px, 0) scale(1.06)`;
-          const incoming = fan.querySelector(".card.active");
-          if (incoming && !reduced && incoming.animate) {
-            const tx = parseFloat(incoming.style.getPropertyValue("--x")) || 0;
+          markFanAnimating(380);
+          const auraX = Math.max(-46, Math.min(46, shiftDir * 28));
+          fanAura.style.transform = "translate3d(" + auraX + "px, -6px, 0) scale(1.05)";
+
+          // Tactile incoming pop on discrete taps (skip during high-speed continuous drag to keep 60fps!)
+          const incoming = poolSlots[poolHalf];
+          if (!fromDrag && incoming && !reduced && incoming.animate) {
             const ty = parseFloat(incoming.style.getPropertyValue("--y")) || 0;
             incoming.animate(
               [
-                { transform: `translate(-50%,-50%) translate(${tx + shiftDir * 22}px,${ty + 14}px) rotate(${shiftDir * 4.5}deg) scale(0.95)` },
-                { transform: `translate(-50%,-50%) translate(${tx}px,${ty - 7}px) rotate(${-shiftDir * 1.2}deg) scale(1.03)`, offset: 0.62 },
-                { transform: `translate(-50%,-50%) translate(${tx}px,${ty}px) rotate(0deg) scale(1)` }
+                { transform: "translate3d(-50%,-50%,0) translate3d(" + (shiftDir * 22) + "px," + (ty + 12) + "px,0) rotate(" + (shiftDir * 4.2) + "deg) scale(0.95)" },
+                { transform: "translate3d(-50%,-50%,0) translate3d(0," + (ty - 6) + "px,0) rotate(" + (-shiftDir * 1) + "deg) scale(1.03)", offset: 0.62 },
+                { transform: "translate3d(-50%,-50%,0) translate3d(0," + ty + "px,0) rotate(0deg) scale(1)" }
               ],
-              { duration: 320, easing: "cubic-bezier(0.22, 0.82, 0.28, 1)" }
+              { duration: 290, easing: "cubic-bezier(0.22, 0.82, 0.28, 1)" }
             );
           }
+
           clearTimeout(sheenTimer);
-          sheenTimer = setTimeout(() => {
+          sheenTimer = setTimeout(function () {
             fanAura.style.transform = "translate3d(0, 0, 0) scale(1)";
-            triggerCardSheen(fan.querySelector(".card.active"));
+            if (!fromDrag) triggerCardSheen(poolSlots[poolHalf]);
           }, 160);
         }
       }
 
-      // Live pointer-hover focus & aura tracking across visible fan cards
-      fan.addEventListener("pointerover", (e) => {
-        if (phase !== 0 || busy || isDragging || e.pointerType === "touch") return;
-        const target = e.target.closest(".card");
-        if (!target || target === hoveredCardEl) return;
-        if (hoveredCardEl) hoveredCardEl.classList.remove("is-hovered");
-        hoveredCardEl = target;
-        target.classList.add("is-hovered");
-        fan.classList.add("has-hover");
-
-        const tx = parseFloat(target.style.getPropertyValue("--x")) || 0;
-        const clampedX = Math.max(-120, Math.min(120, tx * 0.62));
-        fanAura.style.transform = `translate3d(${clampedX}px, -10px, 0) scale(1.05)`;
-        triggerCardSheen(target);
-      });
-
-      stage.addEventListener("pointerleave", () => {
-        if (phase !== 0 || busy) return;
-        clearHoverFocus();
-        fanAura.style.transform = "translate3d(0, 0, 0) scale(1)";
-      });
-
-      function move(nextIndex) {
+      function move(nextIndex, fromDrag) {
         if (busy || phase !== 0) return;
         const delta = ((nextIndex - index + 132) % 88) - 44;
         index = ((nextIndex % 88) + 88) % 88;
-        renderFan(delta > 0 ? 1 : delta < 0 ? -1 : 0);
+        renderFan(delta > 0 ? 1 : delta < 0 ? -1 : 0, fromDrag);
         tone(index % 5);
       }
 
-      $("prev").onclick = () => move(index - 1);
-      $("next").onclick = () => move(index + 1);
+      $("prev").onclick = function () { move(index - 1, false); };
+      $("next").onclick = function () { move(index + 1, false); };
 
-      document.addEventListener("keydown", (e) => {
-        if (zoom.open || $("guide").open || phase !== 0) return;
-        if (e.key === "ArrowLeft") move(index - 1);
-        if (e.key === "ArrowRight") move(index + 1);
+      document.addEventListener("keydown", function (e) {
+        if (zoomModal.classList.contains("is-open") || guideModal.classList.contains("is-open") || phase !== 0) return;
+        if (e.key === "ArrowLeft") move(index - 1, false);
+        if (e.key === "ArrowRight") move(index + 1, false);
       });
 
+      // Desktop/mouse hover focus & aura transfer (skipped for touch pointers)
+      if (!isCoarsePointer) {
+        fan.addEventListener("pointerover", function (e) {
+          if (phase !== 0 || busy || isDragging || e.pointerType === "touch") return;
+          const target = e.target.closest(".card");
+          if (!target || target === hoveredCardEl) return;
+          if (hoveredCardEl) hoveredCardEl.classList.remove("is-hovered");
+          hoveredCardEl = target;
+          target.classList.add("is-hovered");
+          fan.classList.add("has-hover");
+
+          const tx = parseFloat(target.style.getPropertyValue("--x")) || 0;
+          const clampedX = Math.max(-110, Math.min(110, tx * 0.6));
+          fanAura.style.transform = "translate3d(" + clampedX + "px, -10px, 0) scale(1.04)";
+          triggerCardSheen(target);
+        });
+
+        stage.addEventListener("pointerleave", function () {
+          if (phase !== 0 || busy) return;
+          clearHoverFocus();
+          fanAura.style.transform = "translate3d(0, 0, 0) scale(1)";
+        });
+      }
+
+      // rAF-throttled touch/pointer drag across 88 cards (butter smooth on 60Hz & 120Hz phones)
       let dragStart = null;
       let isDragging = false;
+      let pendingDragX = null;
+      let dragRafId = 0;
 
-      stage.onpointerdown = (e) => {
+      function flushDragFrame() {
+        dragRafId = 0;
+        if (!dragStart || pendingDragX === null) return;
+        const dx = dragStart.x - pendingDragX;
+        const target = (dragStart.i + Math.round(dx / dragStart.step) + 8800) % 88;
+        if (target !== index) move(target, true);
+      }
+
+      stage.onpointerdown = function (e) {
         if (phase !== 0 || busy || !e.isPrimary || e.button !== 0) return;
-        const active = fan.querySelector(".active");
+        const active = poolSlots[poolHalf];
         dragStart = {
           x: e.clientX,
           y: e.clientY,
           i: index,
           button: e.target.closest(".card"),
-          step: Math.max(26, ((active && active.offsetWidth) || 140) * 0.24)
+          step: Math.max(26, ((active && active.offsetWidth) || 140) * 0.25)
         };
         isDragging = false;
-        stage.setPointerCapture(e.pointerId);
+        pendingDragX = null;
+        if (stage.setPointerCapture) {
+          try { stage.setPointerCapture(e.pointerId); } catch (err) {}
+        }
       };
 
-      stage.onpointermove = (e) => {
+      stage.onpointermove = function (e) {
         if (!dragStart || !e.isPrimary) return;
         const dx = dragStart.x - e.clientX;
         if (Math.hypot(dx, dragStart.y - e.clientY) > 9) isDragging = true;
         if (isDragging) {
-          const target = (dragStart.i + Math.round(dx / dragStart.step) + 8800) % 88;
-          if (target !== index) move(target);
+          pendingDragX = e.clientX;
+          if (!dragRafId) dragRafId = requestAnimationFrame(flushDragFrame);
         }
       };
 
-      stage.onpointercancel = stage.onlostpointercapture = (e) => {
-        if (e.isPrimary) dragStart = null;
+      stage.onpointercancel = stage.onlostpointercapture = function (e) {
+        if (e.isPrimary) {
+          dragStart = null;
+          pendingDragX = null;
+        }
       };
 
-      stage.onpointerup = (e) => {
+      stage.onpointerup = function (e) {
         if (!dragStart || !e.isPrimary) return;
         const pick = dragStart;
         dragStart = null;
+        pendingDragX = null;
         if (isDragging || busy || phase !== 0 || !pick.button || Math.hypot(pick.x - e.clientX, pick.y - e.clientY) > 9) {
           return;
         }
-        // Keep clicked card in its real fan slot so it flies gracefully to center during the 0.36s draw!
         index = Number(pick.button.dataset.i);
         advance(pick.button);
       };
 
-      /* ==================== 6. SHUFFLE ANIMATION (PRESERVED & POLISHED) ==================== */
-      shuffleBtn.onclick = async () => {
+      /* ==================== 7. ADAPTIVE 60FPS SHUFFLE ANIMATION ==================== */
+      shuffleBtn.onclick = async function () {
         if (busy || phase !== 0) return;
         busy = true;
         dragStart = null;
@@ -1998,10 +2207,10 @@
         const fx = document.createElement("div");
         const controls = [shuffleBtn, go, $("prev"), $("next")];
         const label = shuffleBtn.querySelector("span");
-        const duration = 2200;
+        const duration = isLowTier ? 1550 : 2050;
 
-        function play(el, frames, ms = duration, delay = 0) {
-          const a = el.animate(frames, { duration: ms, delay, fill: "both" });
+        function play(el, frames, ms, delay) {
+          const a = el.animate(frames, { duration: ms || duration, delay: delay || 0, fill: "both" });
           anim.push(a);
           return a;
         }
@@ -2011,187 +2220,200 @@
             tone(2);
             return;
           }
-          controls.forEach((b) => (b.disabled = true));
+          controls.forEach(function (b) { b.disabled = true; });
           if (label) label.textContent = "洗牌中";
-          const cards = [...fan.children].filter((el) => !el.hidden);
-          const w = cards[0].offsetWidth;
-          const span = Math.min(w * 1.22, window.innerWidth * 0.31);
+          const cards = poolSlots;
+          const w = cards[poolHalf].offsetWidth || 150;
+          const span = Math.min(w * 1.18, window.innerWidth * 0.30);
           fan.classList.add("mixing");
+
+          const particleCount = isLowTier ? 0 : (window.innerWidth < 760 ? 12 : 24);
           fx.className = "magic";
-          fx.innerHTML = `<svg viewBox="0 0 220 220">${rings(110, 110, 103)}</svg><div class="flare"></div>${repeat(44, () => "<i></i>")}`;
-          stage.append(fx);
+          fx.innerHTML =
+            `<svg viewBox="0 0 220 220">${rings(110, 110, 103)}</svg><div class="flare"></div>` +
+            repeat(particleCount, function () { return "<i></i>"; });
+          stage.appendChild(fx);
 
           play(
             fx.firstChild,
             [
-              { transform: "scale(.42) rotate(-110deg)", opacity: 0 },
-              { transform: "scale(1) rotate(0deg)", opacity: 0.85, offset: 0.32 },
-              { transform: "scale(.92) rotate(125deg)", opacity: 0.65, offset: 0.62 },
-              { transform: "scale(1.26) rotate(175deg)", opacity: 0 }
+              { transform: "scale(.48) rotate(-95deg)", opacity: 0 },
+              { transform: "scale(1) rotate(0deg)", opacity: 0.8, offset: 0.34 },
+              { transform: "scale(.94) rotate(115deg)", opacity: 0.6, offset: 0.65 },
+              { transform: "scale(1.2) rotate(165deg)", opacity: 0 }
             ],
-            1900
+            Math.round(duration * 0.88),
+            0
           );
           play(
             fx.querySelector(".flare"),
             [
               { transform: "scaleX(0)", opacity: 0 },
-              { transform: "scaleX(.4)", opacity: 1, offset: 0.23 },
+              { transform: "scaleX(.45)", opacity: 0.9, offset: 0.25 },
               { transform: "scaleX(1)", opacity: 0 }
             ],
-            620,
-            1360
+            520,
+            Math.round(duration * 0.62)
           );
-          fx.querySelectorAll("i").forEach((el, j) => {
+          fx.querySelectorAll("i").forEach(function (el, j) {
             const angle = j * 2.4;
-            const r = w * (0.8 + Math.random() * 1.6);
-            const pos = (t) => `translate(${Math.cos(angle) * r * t}px,${Math.sin(angle) * r * 0.61 * t}px) rotate(${angle}rad)`;
+            const r = w * (0.8 + Math.random() * 1.45);
+            const pos = function (t) {
+              return "translate3d(" + (Math.cos(angle) * r * t).toFixed(1) + "px," + (Math.sin(angle) * r * 0.6 * t).toFixed(1) + "px,0) rotate(" + angle.toFixed(2) + "rad)";
+            };
             play(
               el,
               [
-                { transform: pos(0.16), opacity: 0 },
-                { transform: pos(0.66), opacity: 1, offset: 0.38 },
-                { transform: pos(1) + " scale(.1)", opacity: 0 }
+                { transform: pos(0.18), opacity: 0 },
+                { transform: pos(0.68), opacity: 1, offset: 0.4 },
+                { transform: pos(1) + " scale(.15)", opacity: 0 }
               ],
-              520 + Math.random() * 400,
-              j % 2 ? 480 : 1320 + Math.random() * 180
+              480 + Math.random() * 340,
+              j % 2 ? 420 : Math.round(duration * 0.58) + Math.random() * 160
             );
           });
 
           const ease = "cubic-bezier(.32,0,.17,1)";
-          for (const el of cards) {
-            const i = ((+el.dataset.i - index + 132) % 88) - 44;
-            const depth = Math.abs(i) / Math.max(1, (cards.length - 1) / 2);
+          for (let idx = 0; idx < cards.length; idx++) {
+            const el = cards[idx];
+            const i = idx - poolHalf;
+            const depth = Math.abs(i) / Math.max(1, poolHalf);
             const side = i < 0 ? -1 : 1;
-            const pose = (x, y, a, s, tilt = 0) =>
-              `translate(-50%,-50%) translate(${x}px,${y}px) rotate(${a}deg) scale(${s}) rotateY(${tilt}deg)`;
+            const pose = function (x, y, a, s, tilt) {
+              const t3d = "translate3d(-50%,-50%,0) translate3d(" + x.toFixed(1) + "px," + y.toFixed(1) + "px,0) rotate(" + a.toFixed(1) + "deg) scale(" + s + ")";
+              return !isLowTier && tilt ? t3d + " rotateY(" + tilt + "deg)" : t3d;
+            };
             const home = pose(
-              parseFloat(el.style.getPropertyValue("--x")),
-              parseFloat(el.style.getPropertyValue("--y")),
-              parseFloat(el.style.getPropertyValue("--a")),
-              1
+              parseFloat(el.style.getPropertyValue("--x")) || 0,
+              parseFloat(el.style.getPropertyValue("--y")) || 0,
+              parseFloat(el.style.getPropertyValue("--a")) || 0,
+              1,
+              0
             );
-            const frame = (offset, transform) => ({ offset, transform, easing: ease });
-            const stack = pose(i * 0.55, depth * 7, i * 0.35, 0.77);
-            const centerArc = i === 0
-              ? pose(-span * 0.52, -w * 0.24, -14, 0.78, -24)
-              : pose(side * span * (0.66 + 0.32 * depth), w * (depth * 0.19 - 0.08), side * (12 + depth * 18), 0.73, side * 18);
-            const centerCross = i === 0
-              ? pose(span * 0.44, w * 0.16, 12, 0.76, 28)
-              : pose(side * span * 0.38, side * w * 0.32, -side * 10, 0.72, side * 38);
+            const frame = function (offset, transform) { return { offset: offset, transform: transform, easing: ease }; };
+            const stack = pose(i * 0.6, depth * 6, i * 0.35, 0.78, 0);
+            const splitA = i === 0
+              ? pose(-span * 0.5, -w * 0.22, -14, 0.80, -20)
+              : pose(side * span * (0.64 + 0.3 * depth), w * (depth * 0.18 - 0.08), side * (12 + depth * 16), 0.74, side * 16);
+            const splitB = i === 0
+              ? pose(span * 0.42, w * 0.15, 12, 0.78, 22)
+              : pose(side * span * 0.36, side * w * 0.30, -side * 10, 0.73, side * 30);
+
             play(el, [
               frame(0, home),
               frame(0.04 * (1 - depth), home),
-              frame(0.20, i === 0 ? pose(0, -w * 0.18, -5, 0.84) : stack),
-              frame(0.385, centerArc),
-              frame(0.49, centerCross),
-              frame(0.586, pose(-side * span * (0.57 + depth * 0.29), w * (0.1 - depth * 0.17), -side * (10 + depth * 15), 0.74)),
-              frame(0.67 + 0.075 * depth, stack),
-              frame(0.76 + 0.05 * depth, pose(i * 1.5, depth * 9, i * 0.65, 0.89)),
+              frame(0.20, i === 0 ? pose(0, -w * 0.17, -5, 0.85, 0) : stack),
+              frame(0.39, splitA),
+              frame(0.50, splitB),
+              frame(0.60, pose(-side * span * (0.54 + depth * 0.26), w * (0.08 - depth * 0.15), -side * (10 + depth * 14), 0.75, 0)),
+              frame(0.69 + 0.06 * depth, stack),
+              frame(0.79 + 0.04 * depth, pose(i * 1.4, depth * 8, i * 0.6, 0.9, 0)),
               frame(0.98 + 0.02 * depth, home),
               frame(1, home)
-            ]);
+            ], duration, 0);
           }
-          play(shuffleBtn.firstElementChild, [{ transform: "rotate(0)" }, { transform: "rotate(720deg)" }]);
-          [0, 500, 860, 1100, 1400, 1550, 1760].forEach((t, i) =>
-            timers.push(setTimeout(() => tone([0, 2, 3, 1, 0, 2, 4][i]), t))
-          );
+
+          play(shuffleBtn.firstElementChild, [{ transform: "rotate(0)" }, { transform: "rotate(720deg)" }], duration, 0);
+          [0, 0.24, 0.42, 0.54, 0.68, 0.82].forEach(function (ratio, k) {
+            timers.push(setTimeout(function () { tone([0, 2, 3, 1, 2, 4][k]); }, Math.round(duration * ratio)));
+          });
+
           await anim[anim.length - 1].finished;
+        } catch (err) {
+          // Graceful fallback if Web Animations interrupted
         } finally {
           timers.forEach(clearTimeout);
-          anim.forEach((a) => a.cancel());
-          fx.remove();
+          anim.forEach(function (a) { try { a.cancel(); } catch (e) {} });
+          if (fx.parentNode) fx.parentNode.removeChild(fx);
           mix();
-          renderFan(0);
+          renderFan(0, false);
           void fan.offsetWidth;
           fan.classList.remove("mixing");
-          controls.forEach((b) => (b.disabled = false));
+          controls.forEach(function (b) { b.disabled = false; });
           if (label) label.textContent = "洗牌";
           busy = false;
-          triggerActiveSheen();
+          triggerCardSheen(poolSlots[poolHalf]);
         }
       };
 
-      /* ==================== 7. THREE OPENING QUESTIONS ==================== */
+      /* ==================== 8. THREE OPENING QUESTIONS ==================== */
       function setFrameFlow(isFlow) {
         main.classList.toggle("flow", isFlow);
         $("questions").hidden = phase !== -1;
         $("result").hidden = phase !== 4;
         window.scrollTo(0, 0);
-        requestAnimationFrame(() => landscape(false));
+        requestAnimationFrame(function () { landscape(false); });
       }
 
-      function ask(i, animateSwitch = false) {
-        const renderQ = () => {
+      function ask(i, animateSwitch) {
+        function renderQ() {
           q = i;
           phase = -1;
-          const [prompt, options] = questions[i];
-          $("progress").textContent = `心象卡 · 第${["一", "二", "三"][i]}问`;
-          $("prompt").innerText = prompt.replace("，", "，\n");
+          const qPair = questions[i];
+          const promptText = qPair[0];
+          const options = qPair[1];
+          $("progress").textContent = "心象卡 · 第" + ["一", "二", "三"][i] + "问";
+          $("prompt").innerText = promptText.replace("，", "，\n");
           $("previous").hidden = i === 0;
           $("forward").textContent = i === 2 ? "进入抽卡" : "下一题";
 
-          document.querySelectorAll(".q-dot").forEach((dot, idx) => {
+          document.querySelectorAll(".q-dot").forEach(function (dot, idx) {
             dot.classList.toggle("is-current", idx === i);
             dot.classList.toggle("is-done", idx < i);
           });
 
-          const syncSelected = () => {
+          const choiceNodes = options.map(function (text, k) {
+            const b = document.createElement("button");
+            b.type = "button";
+            b.textContent = text;
+            b.onclick = function () {
+              answers[i] = k;
+              syncSelected();
+              tone(k);
+              saveSession();
+            };
+            return b;
+          });
+
+          function syncSelected() {
             $("forward").disabled = answers[i] == null;
-            [...$("choices").children].forEach((b, k) => b.setAttribute("aria-pressed", String(answers[i] === k)));
-          };
+            for (let k = 0; k < choiceNodes.length; k++) {
+              choiceNodes[k].setAttribute("aria-pressed", String(answers[i] === k));
+            }
+          }
 
-          $("choices").replaceChildren(
-            ...options.map((text, k) => {
-              const b = document.createElement("button");
-              b.type = "button";
-              b.textContent = text;
-              b.onclick = () => {
-                answers[i] = k;
-                syncSelected();
-                tone(k);
-                saveSession();
-              };
-              return b;
-            })
-          );
-
+          setChildren($("choices"), choiceNodes);
           syncSelected();
           setFrameFlow(true);
-          $("prompt").focus({ preventScroll: true });
-        };
+          try { $("prompt").focus({ preventScroll: true }); } catch (e) {}
+        }
 
         if (animateSwitch && !reduced) {
           $("questions").classList.add("is-switching");
-          setTimeout(() => {
+          setTimeout(function () {
             renderQ();
             $("questions").classList.remove("is-switching");
-          }, 150);
+          }, 140);
         } else {
           renderQ();
         }
       }
 
-      $("previous").onclick = () => ask(Math.max(0, q - 1), true);
-      $("forward").onclick = () => (q < 2 ? ask(q + 1, true) : show(0));
-      $("skipQ").onclick = () => {
+      $("previous").onclick = function () { ask(Math.max(0, q - 1), true); };
+      $("forward").onclick = function () { if (q < 2) ask(q + 1, true); else show(0); };
+      $("skipQ").onclick = function () {
         answers[q] = null;
         saveSession();
         if (q < 2) ask(q + 1, true);
         else show(0);
       };
 
-      /* ==================== 8. PERSONALIZED REFLECTION ENGINE (LINKING 3 QUESTIONS) ==================== */
+      /* ==================== 9. PERSONALIZED REFLECTION (LINKING 3 QUESTIONS) ==================== */
       function buildPersonalReflection(ans, wordName) {
-        const q1Idx = ans[0];
-        const q2Idx = ans[1];
-        const q3Idx = ans[2];
-
-        const q1Label = q1Idx != null && questions[0] ? questions[0][1][q1Idx] : null;
-        const q2Label = q2Idx != null && questions[1] ? questions[1][1][q2Idx] : null;
-        const q3Label = q3Idx != null && questions[2] ? questions[2][1][q3Idx] : null;
-
-        const hasAny = q1Label || q2Label || q3Label;
-        if (!hasAny) return [];
+        const q1Label = ans[0] != null && questions[0] ? questions[0][1][ans[0]] : null;
+        const q2Label = ans[1] != null && questions[1] ? questions[1][1][ans[1]] : null;
+        const q3Label = ans[2] != null && questions[2] ? questions[2][1][ans[2]] : null;
+        if (!q1Label && !q2Label && !q3Label) return [];
 
         const q1Sense = {
           "火、灯、余烬": "心里一直留着一点热意和光亮，哪怕烧久了有些疲惫，那股火种也没真正熄掉",
@@ -2230,32 +2452,30 @@
         if (q1Label && q1Sense[q1Label]) {
           p1Parts.push(
             q1Label === "说不清"
-              ? `回看这一年，${q1Sense[q1Label]}。`
-              : `回看这一年，你选了「${q1Label}」——${q1Sense[q1Label]}。`
+              ? "回看这一年，" + q1Sense[q1Label] + "。"
+              : "回看这一年，你选了「" + q1Label + "」——" + q1Sense[q1Label] + "。"
           );
         }
-
         if (q2Label && q3Label && q2Sense[q2Label] && q3Sense[q3Label]) {
-          p1Parts.push(`遇到卡住时，${q2Sense[q2Label]}；同时${q3Sense[q3Label]}。`);
+          p1Parts.push("遇到卡住时，" + q2Sense[q2Label] + "；同时" + q3Sense[q3Label] + "。");
         } else if (q2Label && q2Sense[q2Label]) {
-          p1Parts.push(`遇到卡住的时候，${q2Sense[q2Label]}。`);
+          p1Parts.push("遇到卡住的时候，" + q2Sense[q2Label] + "。");
         } else if (q3Label && q3Sense[q3Label]) {
-          p1Parts.push(`这一年里，${q3Sense[q3Label]}。`);
+          p1Parts.push("这一年里，" + q3Sense[q3Label] + "。");
         }
 
-        const p2 = `带着这份心境，你亲手翻出上面这张图，又抽到了「${wordName}」。把开场这三个念头和眼前的一图一词对照着看看，再合着上面的古人之谶与底下的当下建议——不用一口气改变全部，先照着松开一小格就够了。`;
-
+        const p2 = "带着这份心境，你亲手翻出上面这张图，又抽到了「" + wordName + "」。把开场这三个念头和眼前的一图一词对照着看看，再合着上面的古人之谶与底下的当下建议——不用一口气改变全部，先照着松开一小格就够了。";
         return [p1Parts.join(""), p2].filter(Boolean);
       }
 
-      /* ==================== 9. 3D FLIP REVEAL + SWAP CARD ==================== */
-      function mount3DFlip(cardNum, immediateFlipped = false) {
+      /* ==================== 10. 3D FLIP REVEAL + SWAP CARD ==================== */
+      function mount3DFlip(cardNum, immediateFlipped) {
         solo.innerHTML =
           '<div class="reveal-wrap">' +
           '<div class="reveal-halo" id="revealHalo" aria-hidden="true"></div>' +
           '<button type="button" class="flip-scene" id="flipScene" aria-label="放大查看本轮图卡">' +
           '<div class="flip-card" id="flipCard">' +
-          `<div class="flip-face flip-face--back">${backMarkup}</div>` +
+          '<div class="flip-face flip-face--back"><img class="card-back-img" src="' + bakedCardBackSrc + '" alt="" /></div>' +
           '<div class="flip-face flip-face--front"></div>' +
           "</div></button></div>";
 
@@ -2264,56 +2484,54 @@
         const halo = $("revealHalo");
         const frontFace = flipCard.querySelector(".flip-face--front");
 
-        flipScene.onclick = () => enlarge(frontFace);
+        flipScene.onclick = function () { enlarge(frontFace); };
         loadCard(cardNum);
 
         if (immediateFlipped || reduced) {
-          flipCard.classList.add("is-flipped");
+          flipCard.classList.add("is-flipped", "is-settled");
           return;
         }
 
         halo.classList.add("is-burst");
-        requestAnimationFrame(() => {
-          requestAnimationFrame(() => {
+        requestAnimationFrame(function () {
+          requestAnimationFrame(function () {
             flipCard.classList.add("is-flipped");
-            setTimeout(() => halo.classList.remove("is-burst"), 420);
+            setTimeout(function () { halo.classList.remove("is-burst"); }, 400);
+            setTimeout(function () { flipCard.classList.add("is-settled"); }, 760);
           });
         });
       }
 
-      swapBtn.onclick = () => {
+      swapBtn.onclick = function () {
         if (busy || phase !== 1) return;
         busy = true;
         swapBtn.disabled = true;
         go.disabled = true;
         tone(1);
 
-        // Pick a fresh card avoiding current & recently seen cards
-        let pool = deck.filter((id) => !seenCards.has(id));
-        if (pool.length === 0) {
+        let pool = deck.filter(function (id) { return !seenCards.has(id); });
+        if (!pool.length) {
           seenCards.clear();
           seenCards.add(card);
-          pool = deck.filter((id) => id !== card);
+          pool = deck.filter(function (id) { return id !== card; });
         }
-        const nextCard = pool[random(pool.length)];
-        card = nextCard;
+        card = pool[random(pool.length)];
         seenCards.add(card);
         saveSession();
 
-        // Preload briefly then flip smoothly
         loadCard(card);
         const flipCard = $("flipCard");
         if (flipCard && !reduced) {
-          flipCard.classList.remove("is-flipped");
-          setTimeout(() => {
+          flipCard.classList.remove("is-flipped", "is-settled");
+          setTimeout(function () {
             mount3DFlip(card, false);
             tone(4);
-            setTimeout(() => {
+            setTimeout(function () {
               busy = false;
               swapBtn.disabled = false;
               go.disabled = false;
             }, 520);
-          }, 220);
+          }, 210);
         } else {
           mount3DFlip(card, false);
           busy = false;
@@ -2322,26 +2540,27 @@
         }
       };
 
-      /* ==================== 10. RESULT & PHASE CONTROLLER ==================== */
+      /* ==================== 11. RESULT & PHASE CONTROLLER ==================== */
       function renderResult() {
-        const [quoteText, sourceText] = quotes[card - 1];
-        const [wordName, adviceText] = entries[num - 1];
+        const qData = quotes[card - 1];
+        const eData = entries[num - 1];
+        const wordName = eData[0];
 
-        $("quote").textContent = quoteText;
-        $("source").textContent = sourceText;
-        $("advice").textContent = adviceText;
+        $("quote").textContent = qData[0];
+        $("source").textContent = qData[1];
+        $("advice").textContent = eData[1];
 
         $("word").innerHTML = `<svg viewBox="0 0 220 220" aria-hidden="true">${rings(110, 110, 102)}</svg><strong></strong>`;
         $("word").lastChild.textContent = wordName;
         $("word").classList.toggle("long", wordName.length > 2);
 
-        // Personalized reflection from the 3 opening questions
         const reflParas = buildPersonalReflection(answers, wordName);
         const reflCard = $("reflectionCard");
         const reflBody = $("reflectionBody");
         if (reflParas.length > 0) {
-          reflBody.replaceChildren(
-            ...reflParas.map((txt) => {
+          setChildren(
+            reflBody,
+            reflParas.map(function (txt) {
               const p = document.createElement("p");
               p.textContent = txt;
               return p;
@@ -2356,7 +2575,8 @@
         loadCard(card);
       }
 
-      function show(p, opts = {}) {
+      function show(p, opts) {
+        opts = opts || {};
         phase = p;
         saveSession();
 
@@ -2366,8 +2586,12 @@
         }
 
         setFrameFlow(false);
-        fan.classList.remove("is-drawing");
-        fan.querySelectorAll(".card").forEach((c) => c.classList.remove("is-picked", "is-dismissed"));
+        clearHoverFocus();
+        fan.classList.remove("is-drawing", "is-anim");
+        for (let i = 0; i < poolSlots.length; i++) {
+          poolSlots[i].classList.remove("is-picked", "is-dismissed");
+        }
+        fanAura.style.transform = "";
         fanAura.classList.remove("is-gathering");
         fanAura.classList.toggle("is-dim", p !== 0);
 
@@ -2383,13 +2607,14 @@
         if (p === 0) {
           current = null;
           seenCards.clear();
-          recall.replaceChildren();
+          recall.innerHTML = "";
           recall.onclick = null;
-          zoomSlot.replaceChildren();
+          zoomSlot.innerHTML = "";
           solo.innerHTML = "";
           if (!deck.length) mix();
-          renderFan(0);
-          setTimeout(triggerActiveSheen, 240);
+          buildCardPool();
+          renderFan(0, false);
+          setTimeout(function () { triggerCardSheen(poolSlots[poolHalf]); }, 220);
         }
 
         $("title").textContent = ["OH 心象卡", "你的图卡", "抽取词卡", "你的词卡"][p];
@@ -2401,34 +2626,31 @@
         ][p];
         go.textContent = ["确认抽卡", "下一步 · 抽词卡", "抽取词卡", "查看结果"][p];
 
-        document.querySelectorAll(".step b").forEach((b, i) => {
+        document.querySelectorAll(".step b").forEach(function (b, i) {
           b.classList.toggle("on", i === Math.floor(p / 2));
         });
 
         if (p === 1) {
           mount3DFlip(card, Boolean(opts.instantFlip));
         } else if (p >= 2) {
+          const isShortWord = p === 3 && words[num - 1].length <= 2;
           solo.innerHTML =
-            `<div class="orbit${p === 3 ? " is-landed" : ""}">` +
+            '<div class="orbit' + (p === 3 ? " is-landed" : "") + (isShortWord ? " is-short" : "") + '">' +
             `<svg viewBox="0 0 220 220">${rings(110, 110, 102)}</svg>` +
-            `<strong aria-live="polite">${p === 2 ? "?" : words[num - 1]}</strong></div>`;
-          if (p === 3 && words[num - 1].length <= 2) {
-            solo.querySelector("strong").setAttribute("data-short", "");
-          }
+            '<strong aria-live="polite">' + (p === 2 ? "?" : words[num - 1]) + "</strong></div>";
           loadCard(card);
         }
       }
 
-      function advance(explicitCardEl = null) {
+      function advance(explicitCardEl) {
         if (busy) return;
         tone(2);
 
-        // Stage 0 -> Stage 1: 0.36s tactile pull-out flight + preloading image -> seamless 3D flip
         if (phase === 0) {
           busy = true;
           card = deck[index];
           seenCards.add(card);
-          loadCard(card); // Start decoding JPEG immediately during the 0.36s flight!
+          loadCard(card); // Off-thread JPEG load + decode during 0.36s flight!
 
           if (reduced) {
             busy = false;
@@ -2437,36 +2659,27 @@
           }
 
           clearHoverFocus();
-          const pickedEl = (explicitCardEl && explicitCardEl.nodeType === 1)
-            ? explicitCardEl
-            : fan.querySelector(`.card[data-i="${index}"]`);
+          const pickedEl = (explicitCardEl && explicitCardEl.nodeType === 1) ? explicitCardEl : poolSlots[poolHalf];
           fanAura.style.transform = "";
           fanAura.classList.add("is-gathering");
           void fan.offsetWidth;
           fan.classList.add("is-drawing");
-          fan.querySelectorAll(".card").forEach((c) => {
-            c.classList.toggle("is-picked", c === pickedEl);
-            c.classList.toggle("is-dismissed", c !== pickedEl);
-          });
+          for (let i = 0; i < poolSlots.length; i++) {
+            poolSlots[i].classList.toggle("is-picked", poolSlots[i] === pickedEl);
+            poolSlots[i].classList.toggle("is-dismissed", poolSlots[i] !== pickedEl);
+          }
           triggerCardSheen(pickedEl);
 
-          setTimeout(() => {
+          setTimeout(function () {
             busy = false;
             show(1);
-            setTimeout(() => tone(4), 220);
+            setTimeout(function () { tone(4); }, 220);
           }, 360);
           return;
         }
 
-        if (phase === 1) {
-          show(2);
-          return;
-        }
-
-        if (phase === 3) {
-          show(4);
-          return;
-        }
+        if (phase === 1) { show(2); return; }
+        if (phase === 3) { show(4); return; }
 
         // phase === 2 -> rolling compass word draw
         num = random(words.length) + 1;
@@ -2476,64 +2689,68 @@
         solo.classList.add("rolling");
         const out = solo.querySelector("strong");
         out.setAttribute("aria-live", "off");
-        let i = 0;
+
+        const totalSteps = isLowTier ? 30 : 44;
+        let step = 0;
         const begin = performance.now();
         let elapsed = 0;
 
         function tick() {
-          if (i >= 46 || reduced) {
+          if (step >= totalSteps || reduced) {
             solo.classList.remove("rolling");
             busy = false;
             go.disabled = false;
             show(3);
             tone(0);
-            setTimeout(() => tone(2), 130);
-            setTimeout(() => tone(4), 300);
+            setTimeout(function () { tone(2); }, 130);
+            setTimeout(function () { tone(4); }, 300);
             return;
           }
           let next;
           do {
             next = words[random(words.length)];
-          } while (next === out.textContent || (i === 45 && next === words[num - 1]));
+          } while (next === out.textContent || (step === totalSteps - 1 && next === words[num - 1]));
           out.textContent = next;
-          if (i % 8 === 0) tone((i / 2) % 5);
-          elapsed += (32 + Math.pow(Math.floor(i / 2) + 1, 2) * 0.28) / 2;
-          i++;
+          if (step % 8 === 0) tone((step / 2) % 5);
+          elapsed += (32 + Math.pow(Math.floor(step / 2) + 1, 2) * (isLowTier ? 0.55 : 0.28)) / 2;
+          step++;
           setTimeout(tick, Math.max(0, begin + elapsed - performance.now()));
         }
         tick();
       }
 
-      go.onclick = () => advance(null);
+      go.onclick = function () { advance(null); };
 
-      $("again").onclick = () => {
+      $("again").onclick = function () {
         answers = [null, null, null];
         current = null;
         seenCards.clear();
         card = 0;
         num = 0;
         mix();
-        $("photo").replaceChildren();
-        recall.replaceChildren();
+        $("photo").innerHTML = "";
+        recall.innerHTML = "";
         solo.innerHTML = "";
-        try {
-          sessionStorage.removeItem(STORAGE_KEY);
-        } catch {}
+        try { sessionStorage.removeItem(STORAGE_KEY); } catch (e) {}
         ask(0, false);
       };
 
-      /* ==================== 11. BOOT ==================== */
-      fan.innerHTML = repeat(
-        88,
-        (i) => `<div class="card" data-i="${i}" aria-hidden="true">${backMarkup}<span class="card-sheen"></span></div>`
-      );
+      /* ==================== 12. BOOT ==================== */
       mix();
+      buildCardPool();
       landscape(true);
 
+      bakeCardBackBitmap(function (src) {
+        for (let i = 0; i < poolSlots.length; i++) {
+          const img = poolSlots[i].querySelector(".card-back-img");
+          if (img) img.src = src;
+        }
+        const flipBackImg = solo.querySelector(".flip-face--back .card-back-img");
+        if (flipBackImg) flipBackImg.src = src;
+      });
+
       let saved = null;
-      try {
-        saved = JSON.parse(sessionStorage.getItem(STORAGE_KEY));
-      } catch {}
+      try { saved = JSON.parse(sessionStorage.getItem(STORAGE_KEY)); } catch (e) {}
 
       if (saved && typeof saved.phase === "number" && saved.phase >= 0) {
         if (Array.isArray(saved.answers) && saved.answers.length === 3) answers = saved.answers;
@@ -2547,12 +2764,15 @@
       }
 
       let resizeTimer = null;
-      window.addEventListener("resize", () => {
+      window.addEventListener("resize", function () {
         clearTimeout(resizeTimer);
-        resizeTimer = setTimeout(() => {
+        resizeTimer = setTimeout(function () {
           landscape(true);
-          if (phase === 0) renderFan(0);
-        }, 140);
+          if (phase === 0) {
+            buildCardPool();
+            renderFan(0, false);
+          }
+        }, 150);
       });
     })();
   </script>
